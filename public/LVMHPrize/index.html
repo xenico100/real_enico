@@ -3,171 +3,195 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#030304">
 <title>ENICO VECK — Portfolio · LVMH Prize 2027</title>
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="description" content="ENICO VECK — an independent ready-to-wear label from Seoul. One designer, one studio, three collections: OTAKU, VOID and CINEMA.">
+<meta name="description" content="ENICO VECK — an independent ready-to-wear label from Seoul. One designer, one studio, three collections: CINEMA, OTAKU and VOID.">
 <meta property="og:title" content="ENICO VECK — Portfolio">
 <meta property="og:description" content="One designer. One studio. Three collections.">
 <meta property="og:image" content="https://enicoveck.com/LVMHPrize/img/cinema-04.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800;900&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-:root{--bg:#f8f9fa;--ink:#111827;--soft:#4b5563;--mute:#6b7280;--line:#d1d5db;--accent:#b8001f;--tile:#ffffff;
---display:'Inter Tight','Inter',system-ui,sans-serif;--sans:'Inter',system-ui,-apple-system,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+:root{--bg:#030304;--panel:#0b0b0e;--panel2:#111116;--line:#1c1c22;--text:#d7d7dc;--soft:#a3a3ad;--dim:#6e6e78;
+--red:#ff2236;--red2:#b8001f;--glow:rgba(255,34,54,.55);--violet:#6d4dff;
+--display:'Michroma','Inter',system-ui,sans-serif;--sans:'Inter',system-ui,-apple-system,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth;scroll-padding-top:70px;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
 a{color:inherit}
 img{display:block;max-width:100%;height:auto}
+::selection{background:var(--red2);color:#fff}
 .wrap{max-width:1320px;margin:0 auto;padding:0 32px}
-/* top bar */
-.top{position:sticky;top:0;z-index:20;background:rgba(248,249,250,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+/* header */
+.top{position:fixed;inset:0 0 auto;z-index:20;background:linear-gradient(rgba(3,3,4,.92),rgba(3,3,4,.72));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;height:60px}
-.mark{font:900 22px/1 var(--display);letter-spacing:-.045em;text-decoration:none;white-space:nowrap}
-.mark sup{color:var(--accent);font-size:.5em;vertical-align:.9em;margin-left:1px}
-.idx{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.mark{font:400 14px/1 var(--display);letter-spacing:.28em;text-decoration:none;color:#fff;white-space:nowrap}
+.mark i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--glow);margin-left:6px;vertical-align:.15em}
+.idx{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .idx::-webkit-scrollbar{display:none}
-.idx a{font:500 12px/1 var(--mono);text-decoration:none;padding:9px 11px;border:1px solid transparent;border-radius:2px;white-space:nowrap;color:var(--soft)}
-.idx a span{color:var(--accent)}
-.idx a:hover,.idx a.on{border-color:var(--line);background:#fff;color:var(--ink)}
+.idx a{font:400 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;padding:9px 10px;color:var(--soft);white-space:nowrap;border-radius:2px}
+.idx a span{color:var(--red);margin-right:7px}
+.idx a:hover,.idx a.on{color:#fff;background:rgba(255,34,54,.1)}
 /* hero */
-.hero{padding:72px 0 0}
-.eyebrow{font:500 12px/1.4 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--soft);margin:0 0 22px}
-.eyebrow span{color:var(--accent)}
-.tag{display:inline-block;margin-left:8px;padding:3px 8px;border:1px solid currentColor;border-radius:2px;font-size:11px}
-.h1{font:900 clamp(52px,9.4vw,148px)/.9 var(--display);letter-spacing:-.055em;text-transform:uppercase;margin:0}
-.h1 em{font-style:normal;color:var(--accent)}
-.hero-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:48px 0 40px;border-top:1px solid var(--ink)}
-.hero-meta div{padding:14px 16px 0 0}
-.hero-meta dt{font:500 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
-.hero-meta dd{margin:4px 0 0;font:600 15px/1.4 var(--sans)}
-.hero-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.hero-tile{position:relative;display:block;aspect-ratio:3/4;overflow:hidden;background:#fff;text-decoration:none}
-.hero-tile img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
-.hero-tile:hover img{transform:scale(1.03)}
-.hero-cap{position:absolute;left:0;bottom:0;padding:10px 12px;background:var(--ink);color:#f7f7f5;font:500 12px/1 var(--mono);letter-spacing:.04em}
-.hero-cap b{color:#ff3b55;font-weight:500;margin-right:6px}
-.hero-cap i{font-style:normal;color:#9ca3af;margin-left:6px}
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:92px 20px 48px;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;background:
+ radial-gradient(60% 45% at 50% 46%,rgba(184,0,31,.22),transparent 70%),
+ radial-gradient(70% 40% at 50% 100%,rgba(109,77,255,.16),transparent 70%)}
+.rain{position:absolute;inset:-20% 0 0;z-index:-1;pointer-events:none;opacity:.22;
+ background-image:repeating-linear-gradient(100deg,transparent 0 22px,rgba(190,190,255,.16) 22px 23px,transparent 23px 61px),
+ repeating-linear-gradient(100deg,transparent 0 37px,rgba(255,255,255,.09) 37px 38px,transparent 38px 97px);
+ background-size:220px 160px,300px 240px;animation:rain 1.4s linear infinite;mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+@keyframes rain{to{background-position:-40px 160px,-60px 240px}}
+.tagline{margin:0 0 26px;font:400 12px/1.6 var(--sans);letter-spacing:.5em;text-transform:uppercase;color:#cfcfd6;padding-left:.5em}
+.matrix{width:min(420px,80vw,calc((100svh - 360px)*.8));min-width:240px;aspect-ratio:4/5;filter:drop-shadow(0 0 16px rgba(255,34,54,.3));-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 62%,transparent 100%)}
+.matrix canvas{width:100%;height:100%;display:block}
+.billing{display:flex;justify-content:space-between;gap:24px;width:min(560px,88vw);margin:26px 0 10px;font:400 11px/1.4 var(--sans);letter-spacing:.32em;text-transform:uppercase;color:#e6e6ea}
+.logo{margin:0;font:400 clamp(30px,5.6vw,66px)/1.05 var(--display);letter-spacing:.06em;color:var(--red);text-shadow:0 0 18px var(--glow),0 0 42px rgba(255,34,54,.25)}
+.logo-sub{margin:12px 0 0;font:400 clamp(11px,1.2vw,14px)/1.4 var(--display);letter-spacing:.34em;color:#8d8d96;padding-left:.34em}
+.chapters{display:flex;gap:10px;margin-top:30px;flex-wrap:wrap;justify-content:center}
+.chapters a{display:flex;align-items:baseline;gap:10px;padding:12px 16px;border:1px solid #26262d;text-decoration:none;font:400 11px/1 var(--mono);letter-spacing:.14em;transition:border-color .2s,box-shadow .2s}
+.chapters a b{color:var(--red);font-weight:400}
+.chapters a span{color:#fff}
+.chapters a i{font-style:normal;color:var(--dim)}
+.chapters a:hover{border-color:var(--red2);box-shadow:0 0 18px rgba(255,34,54,.25)}
+.scroll{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font:400 10px/1 var(--mono);letter-spacing:.3em;color:var(--dim)}
+/* dot bars */
+.dotbar{display:inline-flex;gap:5px;vertical-align:middle}
+.dotbar i{width:8px;height:8px;border-radius:50%;background:#2a070d}
+.dotbar i.on{background:var(--red);box-shadow:0 0 8px var(--glow)}
+.divider{display:flex;gap:6px;justify-content:center;padding:0;margin:0;overflow:hidden}
 /* sections */
-.sec{padding:120px 0}
-.sec+.sec{border-top:1px solid var(--line)}
-.display{font:900 clamp(56px,11vw,176px)/.84 var(--display);letter-spacing:-.06em;margin:0;text-transform:uppercase}
-.h2{font:800 clamp(34px,4.6vw,64px)/1 var(--display);letter-spacing:-.04em;margin:0}
-.lead{font:600 clamp(20px,2vw,26px)/1.35 var(--display);letter-spacing:-.02em;margin:0 0 18px}
-.two{display:grid;grid-template-columns:5fr 7fr;gap:64px;align-items:start}
-.prose p{margin:0 0 18px;color:#1f2937;max-width:62ch}
-.prose p.first{font-size:19px;line-height:1.6;color:var(--ink)}
-.byline{margin-top:22px;font:500 12px/1.7 var(--mono);color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.sec{position:relative;padding:136px 0}
+.sec::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(1256px,calc(100% - 64px));height:8px;
+ background:radial-gradient(circle at 4px 4px,#3a0a12 3px,transparent 3.6px) 0 0/13px 8px repeat-x}
+.chap{display:flex;align-items:center;gap:14px;margin:0 0 30px;font:400 11px/1.4 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
+.chap{flex-wrap:wrap;row-gap:8px}
+.chap b,.chap span{white-space:nowrap}
+.chap b{font-weight:400;color:var(--red);font-size:13px}
+.mbr{display:none}
+.chap b::before{content:"CHAPTER ";color:var(--dim)}
+.chap.plain b::before{content:""}
+.tag{padding:4px 8px;border:1px solid var(--red2);color:var(--red);font-size:10px;letter-spacing:.18em}
+.title{margin:0;font:400 clamp(38px,5.4vw,84px)/1 var(--display);letter-spacing:.02em;color:var(--red);text-shadow:0 0 22px var(--glow),0 0 60px rgba(255,34,54,.18);white-space:nowrap}
+.h2{margin:0;font:400 clamp(28px,3.6vw,46px)/1.15 var(--display);letter-spacing:.03em;color:#fff}
+.lead{margin:0 0 18px;font:500 clamp(19px,1.9vw,24px)/1.4 var(--sans);letter-spacing:-.01em;color:#fff}
+.count{display:flex;align-items:center;gap:14px;margin-top:26px;font:400 11px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
+.two{display:grid;grid-template-columns:5fr 7fr;gap:72px;align-items:start}
+.prose p{margin:0 0 18px;color:#b9b9c1;max-width:62ch;font-weight:300}
+.prose p.first{font-size:19px;line-height:1.65;color:#ececf0;font-weight:400}
+.byline{margin-top:24px;font:400 11px/1.9 var(--mono);color:var(--soft);text-transform:uppercase;letter-spacing:.18em}
+.byline b{color:var(--red);font-weight:400}
 /* method */
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:56px 0 0;border-top:1px solid var(--ink)}
-.steps div{padding:18px 24px 0 0}
-.steps b{display:block;font:500 12px/1.4 var(--mono);color:var(--accent);margin-bottom:8px}
-.steps h3{font:800 22px/1.15 var(--display);letter-spacing:-.02em;margin:0 0 8px}
-.steps p{margin:0;color:var(--soft);font-size:15px}
-.method-imgs{display:grid;grid-template-columns:0.5482fr 1.7778fr;gap:12px;margin-top:56px;align-items:end}
+.method-imgs{display:grid;grid-template-columns:var(--m1) var(--m2);gap:14px;margin-top:64px;align-items:end}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin:64px 0 0}
+.steps div{padding-top:18px;border-top:1px solid #26262d}
+.steps b{display:block;margin-bottom:12px}
+.steps h3{font:400 15px/1.3 var(--display);letter-spacing:.08em;margin:0 0 10px;color:#fff;text-transform:uppercase}
+.steps p{margin:0;color:var(--soft);font-size:15px;font-weight:300}
 /* collections */
-.coll-head{display:grid;grid-template-columns:5fr 7fr;gap:64px;align-items:end;margin-bottom:56px}
-.coll-copy p{margin:0 0 18px;max-width:64ch;color:#1f2937}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:28px 0 0;border-top:1px solid var(--ink)}
-.facts div{padding:12px 14px 0 0}
-.facts dt{font:500 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
-.facts dd{margin:4px 0 0;font:600 14px/1.45 var(--sans)}
-.grid{columns:3;column-gap:12px}
-.fig{break-inside:avoid;margin:0 0 12px;background:var(--tile)}
+.coll-head{display:grid;grid-template-columns:5fr 7fr;gap:72px;align-items:end;margin-bottom:60px}
+.coll-copy p{margin:0 0 18px;max-width:64ch;color:#b9b9c1;font-weight:300}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:30px 0 0}
+.facts div{padding-top:12px;border-top:1px solid #2a2a31}
+.facts dt{font:400 10px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.18em;color:var(--dim)}
+.facts dd{margin:6px 0 0;font:500 14px/1.45 var(--sans);color:#ececf0}
+.grid{columns:3;column-gap:14px}
+.fig{break-inside:avoid;margin:0 0 14px;background:var(--panel);border:1px solid var(--line);transition:border-color .25s,box-shadow .25s}
+.fig:hover{border-color:var(--red2);box-shadow:0 0 0 1px rgba(255,34,54,.25),0 0 26px rgba(255,34,54,.18)}
 .zoom{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
-.fig figcaption{display:flex;gap:10px;align-items:baseline;padding:10px 12px 12px;border-top:1px solid #eceef1;font:500 12px/1.4 var(--mono)}
-.fig .n{color:var(--accent)}
-.fig .t{color:var(--ink);font-weight:500}
-.fig .v{margin-left:auto;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;font-size:11px}
-/* dark (CINEMA) */
-.dark{background:#0d0f14;color:#f2f2ef;border-top:0 !important}
-.dark .eyebrow,.dark .facts dt{color:#9ca3af}
-.dark .eyebrow span{color:#ff3b55}
-.dark .coll-copy p{color:#d4d4d0}
-.dark .facts{border-color:#f2f2ef}
-.dark .fig{background:#1a1d24}
-.dark .fig figcaption{border-color:#262a33}
-.dark .fig .t{color:#f2f2ef}
-.dark .fig .n{color:#ff3b55}
+.fig figcaption{display:flex;gap:10px;align-items:baseline;padding:11px 12px 12px;font:400 11px/1.4 var(--mono);letter-spacing:.06em}
+.fig .n{color:var(--red)}
+.fig .t{color:#f0f0f3}
+.fig .v{margin-left:auto;color:var(--dim);text-transform:uppercase;letter-spacing:.14em;font-size:10px}
 /* contact */
-.contact{padding:120px 0 64px}
-.contact .display{font-size:clamp(56px,12.5vw,200px)}
-.links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:48px;border-top:1px solid var(--ink)}
-.links div{padding:14px 16px 0 0}
-.links dt{font:500 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
-.links dd{margin:4px 0 0;font:600 17px/1.4 var(--sans)}
-.links a{text-decoration:none;border-bottom:1px solid var(--accent)}
-.links a:hover{color:var(--accent)}
-footer{padding:40px 0 48px;font:500 11px/1.6 var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:18px}
+.contact{position:relative;padding:150px 0 70px;text-align:center;overflow:hidden;isolation:isolate}
+.contact::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(55% 60% at 50% 55%,rgba(184,0,31,.18),transparent 70%)}
+.contact .chap{justify-content:center}
+.contact .logo{font-size:clamp(34px,7.4vw,104px)}
+.links{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:44px}
+.links a,.links span{display:inline-flex;gap:10px;padding:14px 20px;border:1px solid #2a2a31;text-decoration:none;font:400 12px/1 var(--mono);letter-spacing:.14em;color:#fff}
+.links a em,.links span em{font-style:normal;color:var(--dim);text-transform:uppercase}
+.links a:hover{border-color:var(--red2);box-shadow:0 0 18px rgba(255,34,54,.25)}
+.credits{max-width:860px;margin:64px auto 0;font:400 10px/2 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:#5f5f69;text-align:center}
+.credits b{color:#9a9aa3;font-weight:500}
+footer{padding:26px 0 40px;font:400 10px/1.6 var(--mono);color:#4f4f58;text-transform:uppercase;letter-spacing:.18em}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid #16161b;padding-top:18px}
 /* lightbox */
-.lb{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(10,11,14,.94);padding:56px 20px 28px}
+.lb{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(2,2,3,.96);padding:56px 20px 28px}
 .lb.open{display:flex}
-.lb img{max-width:min(1400px,100%);max-height:calc(100vh - 130px);width:auto;height:auto;object-fit:contain;background:#fff}
-.lb p{margin:0;color:#e5e5e2;font:500 12px/1.4 var(--mono);letter-spacing:.04em;text-transform:uppercase}
-.lb button{position:absolute;border:1px solid #3a3f4a;background:#14161c;color:#f2f2ef;font:500 13px/1 var(--mono);padding:12px 14px;cursor:pointer;border-radius:2px}
+.lb img{max-width:min(1400px,100%);max-height:calc(100vh - 130px);width:auto;height:auto;object-fit:contain}
+.lb p{margin:0;color:#e5e5e2;font:400 11px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase}
+.lb button{position:absolute;border:1px solid #2e2e36;background:#0b0b0e;color:#f2f2ef;font:400 12px/1 var(--mono);letter-spacing:.1em;padding:12px 14px;cursor:pointer}
+.lb button:hover{border-color:var(--red2);color:var(--red)}
 .lb .x{top:14px;right:14px}
 .lb .prev{left:14px;top:50%}
 .lb .next{right:14px;top:50%}
 /* responsive */
 @media (max-width:1000px){
   .wrap{padding:0 20px}
-  .two,.coll-head{grid-template-columns:1fr;gap:28px}
+  .two,.coll-head{grid-template-columns:1fr;gap:30px}
   .grid{columns:2}
-  .sec{padding:88px 0}
-  .hero-meta{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px}
+  .sec{padding:100px 0}
+  .sec::before{width:calc(100% - 40px)}
 }
 @media (max-width:640px){
-  .top .wrap{height:auto;padding-top:10px;padding-bottom:8px;flex-direction:column;align-items:flex-start;gap:6px}
-  .idx{width:100%;margin:0 -6px}
-  .idx a{padding:7px 8px}
+  .top .wrap{height:auto;padding-top:12px;padding-bottom:6px;flex-direction:column;align-items:flex-start;gap:4px}
+  .idx{width:100%;margin:0 -8px}
+  .idx a{padding:8px}
   html{scroll-padding-top:96px}
-  .hero{padding-top:44px}
-  .hero-grid{grid-template-columns:1fr 1fr;gap:8px}
-  .hero-tile:first-child{grid-column:1 / -1;aspect-ratio:4/5}
+  .hero{padding-top:118px}
+  .tagline{letter-spacing:.32em;font-size:10px;margin-bottom:24px;line-height:2}
+  .mbr{display:inline}
+  .tagline .sep{display:none}
+  .billing{font-size:9px;letter-spacing:.2em;margin-top:30px}
+  .logo-sub{letter-spacing:.22em}
+  .chapters{gap:8px}
+  .chapters a{padding:10px 12px}
   .grid{column-gap:8px}
   .fig{margin-bottom:8px}
-  .fig figcaption{display:block;padding:8px 9px 10px;font-size:11px}
+  .fig figcaption{display:block;padding:8px 9px 10px;font-size:10px}
   .fig .n{margin-right:6px}
   .fig .v{display:block;margin-top:3px}
-  .steps,.facts,.links{grid-template-columns:1fr}
-  .steps div,.facts div,.links div{padding-bottom:14px;border-bottom:1px solid var(--line)}
-  .dark .facts div{border-color:#2a2e37}
+  .steps,.facts{grid-template-columns:1fr}
   .method-imgs{grid-template-columns:1fr}
+  .dotbar{gap:4px}
+  .dotbar i{width:7px;height:7px}
+  .credits{letter-spacing:.16em}
   .lb .prev,.lb .next{top:auto;bottom:16px}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-tile img{transition:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rain{animation:none}}
 </style>
 </head>
 <body>
+
 <header class="top">
   <div class="wrap">
-    <a class="mark" href="#top">ENICO VECK<sup>●</sup></a>
-    <nav class="idx" aria-label="Sections"><a href="#cinema"><span>01</span> CINEMA</a><a href="#designer"><span>02</span> Designer</a><a href="#method"><span>03</span> Method</a><a href="#otaku"><span>04</span> OTAKU</a><a href="#void"><span>05</span> VOID</a><a href="#contact"><span>06</span> Contact</a></nav>
+    <a class="mark" href="#top">ENICO VECK<i></i></a>
+    <nav class="idx" aria-label="Sections"><a href="#cinema"><span>01</span>CINEMA</a><a href="#designer"><span>02</span>Designer</a><a href="#method"><span>03</span>Method</a><a href="#otaku"><span>04</span>OTAKU</a><a href="#void"><span>05</span>VOID</a><a href="#contact"><span>06</span>Contact</a></nav>
   </div>
 </header>
 
 <main id="top">
 <section class="hero">
-  <div class="wrap">
-    <p class="eyebrow"><span>Portfolio</span> /// LVMH Prize for Young Fashion Designers 2027</p>
-    <h1 class="h1">One designer.<br>One studio.<br>Three collections<em>.</em></h1>
-    <dl class="hero-meta">
-      <div><dt>Designer</dt><dd>Hyeongseok Baek</dd></div>
-      <div><dt>Based in</dt><dd>Seoul, Korea</dd></div>
-      <div><dt>Since</dt><dd>2025</dd></div>
-      <div><dt>Category</dt><dd>Ready-to-wear</dd></div>
-    </dl>
-    <div class="hero-grid"><a class="hero-tile" href="#cinema"><img src="/LVMHPrize/img/cinema-04.jpg" alt="CINEMA collection" style="object-position:50% 50%" loading="eager" decoding="async"><span class="hero-cap"><b>01</b> CINEMA <i>2026–27</i></span></a><a class="hero-tile" href="#otaku"><img src="/LVMHPrize/img/otaku-07.jpg" alt="OTAKU collection" style="object-position:50% 30%" loading="eager" decoding="async"><span class="hero-cap"><b>02</b> OTAKU <i>2025</i></span></a><a class="hero-tile" href="#void"><img src="/LVMHPrize/img/void-05.jpg" alt="VOID collection" style="object-position:50% 40%" loading="eager" decoding="async"><span class="hero-cap"><b>03</b> VOID <i>2026</i></span></a></div>
-  </div>
+  <div class="rain" aria-hidden="true"></div>
+  <p class="tagline">One designer · One studio<span class="sep"> · </span><br class="mbr">Three collections</p>
+  <div class="matrix"><canvas id="matrix" role="img" aria-label="Dot-matrix portrait from the CINEMA collection: a figure in Film Pants walking toward a garage door"></canvas></div>
+  <p class="billing"><span>Hyeongseok Baek</span><span>Seoul · Est. 2025</span></p>
+  <h1 class="logo">ENICO VECK</h1>
+  <p class="logo-sub">PORTFOLIO · LVMH PRIZE 2027</p>
+  <nav class="chapters" aria-label="Collections"><a href="#cinema"><b>01</b><span>CINEMA</span><i>2026–27</i></a><a href="#otaku"><b>02</b><span>OTAKU</span><i>2025</i></a><a href="#void"><b>03</b><span>VOID</span><i>2026</i></a></nav>
 </section>
 
-<section class="sec coll dark" id="cinema">
+<section class="sec coll" id="cinema">
   <div class="wrap">
-    <p class="eyebrow"><span>01</span> /// Collection 03 · 2026–27 <span class="tag">In progress</span></p>
+    <p class="chap"><b>01</b><span>Collection 03 · 2026–27</span><span class="tag">In progress</span></p>
     <div class="coll-head">
-      <h2 class="display">CINEMA</h2>
+      <div>
+        <h2 class="title">CINEMA</h2>
+        <div class="count"><span class="dotbar " aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><span>Episode 01 of 02 · in progress</span></div>
+      </div>
       <div class="coll-copy">
         <p class="lead">Now: every garment is the costume of a short film.</p>
         <p>CINEMA treats each garment as the costume of a short film written, shot and edited in the studio. Its lead character is the Blueprint set-up — a jacket and trousers in Japanese organic selvedge denim, marked with white strokes — which stars in the short film “Blueprint (靑寫眞)”. The Camera Shirt in Japanese organic bio-washed cotton twill and the Film Pants in Italian Candiani stretch denim complete the first episode; a second episode, built around the Ladybird Jacket, is in pattern development.</p>
@@ -181,9 +205,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 <section class="sec" id="designer">
   <div class="wrap two">
     <div>
-      <p class="eyebrow"><span>02</span> /// Designer</p>
-      <h2 class="h2">Hyeongseok Baek</h2>
-      <p class="byline">Founder &amp; sole designer<br>ENICO VECK · Seoul</p>
+      <p class="chap"><b>02</b><span>Designer</span></p>
+      <h2 class="h2">Hyeongseok<br>Baek</h2>
+      <p class="byline"><b>●</b> Founder &amp; sole designer<br>ENICO VECK · Seoul</p>
     </div>
     <div class="prose">
       <p class="first">Hyeongseok Baek is the founder and sole designer of ENICO VECK, an independent ready-to-wear label based in Seoul. Working between CLO 3D and the cutting table, he runs every stage of the brand himself — concept, pattern, 3D prototype, cutting, sewing, pressing, photography, film and the online store. Since 2025 he has produced three collections from a one-person studio: OTAKU (2025), VOID (2026) and CINEMA (2026–27, in progress).</p>
@@ -197,7 +221,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   <div class="wrap">
     <div class="two">
       <div>
-        <p class="eyebrow"><span>03</span> /// Method</p>
+        <p class="chap"><b>03</b><span>Method</span></p>
         <h2 class="h2">3D first,<br>cloth second.</h2>
       </div>
       <div class="prose">
@@ -205,23 +229,26 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
         <p>Cutting, sewing, pressing and finishing happen in-house on a single industrial machine, where edges are turned, top-stitched or bound by design. The finished pieces are photographed and filmed in the same studio.</p>
       </div>
     </div>
-    <div class="method-imgs">
+    <div class="method-imgs" style="--m1:0.5482fr;--m2:1.7778fr">
       <figure class="fig"><button class="zoom" type="button" data-full="/LVMHPrize/img/otaku-09.jpg" data-cap="Black Panel Set-up — CLO 3D" aria-label="Open Black Panel Set-up — CLO 3D"><img src="/LVMHPrize/img/otaku-09.jpg" width="529" height="965" alt="Black Panel Set-up — CLO 3D" loading="lazy" decoding="async"></button><figcaption><span class="n">01</span><span class="t">Black Panel Set-up</span><span class="v">CLO 3D</span></figcaption></figure>
       <figure class="fig"><button class="zoom" type="button" data-full="/LVMHPrize/img/otaku-08.jpg" data-cap="Studio fitting — Process" aria-label="Open Studio fitting — Process"><img src="/LVMHPrize/img/otaku-08.jpg" width="1600" height="900" alt="Studio fitting — Process" loading="lazy" decoding="async"></button><figcaption><span class="n">02</span><span class="t">Studio fitting</span><span class="v">Process</span></figcaption></figure>
     </div>
     <div class="steps">
-      <div><b>A</b><h3>Virtual first</h3><p>Fit and proportion are resolved in CLO 3D, so most physical samples are never made.</p></div>
-      <div><b>B</b><h3>Made in the studio</h3><p>Pieces are cut, sewn and finished in-house in small runs.</p></div>
-      <div><b>C</b><h3>One pattern archive</h3><p>Blocks are stored and re-used across collections instead of being redrawn every season.</p></div>
+      <div><b><span class="dotbar " aria-hidden="true"><i class="on"></i><i class=""></i><i class=""></i></span></b><h3>Virtual first</h3><p>Fit and proportion are resolved in CLO 3D, so most physical samples are never made.</p></div>
+      <div><b><span class="dotbar " aria-hidden="true"><i class="on"></i><i class="on"></i><i class=""></i></span></b><h3>Made in the studio</h3><p>Pieces are cut, sewn and finished in-house in small runs.</p></div>
+      <div><b><span class="dotbar " aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></span></b><h3>One pattern archive</h3><p>Blocks are stored and re-used across collections instead of being redrawn every season.</p></div>
     </div>
   </div>
 </section>
 
 <section class="sec coll" id="otaku">
   <div class="wrap">
-    <p class="eyebrow"><span>04</span> /// Collection 01 · 2025 </p>
+    <p class="chap"><b>04</b><span>Collection 01 · 2025</span></p>
     <div class="coll-head">
-      <h2 class="display">OTAKU</h2>
+      <div>
+        <h2 class="title">OTAKU</h2>
+        <div class="count"><span class="dotbar " aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span><span>10 looks</span></div>
+      </div>
       <div class="coll-copy">
         <p class="lead">The starting point: silhouettes from Japanese animation, rebuilt as workwear.</p>
         <p>OTAKU is the label’s first collection: ten looks that translate the silhouettes of Japanese animation and manga into wearable ready-to-wear. Instead of printing characters, each look borrows a structure — a strapped bodice, a patchwork haori, a long field coat, a denim mask — and rebuilds it in workwear cloth: cotton twill, denim and faux leather in olive, stone and black. Every look was drafted in CLO 3D and sewn in the studio, and most are set-ups that can be worn together or broken apart.</p>
@@ -233,9 +260,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 </section>
 <section class="sec coll" id="void">
   <div class="wrap">
-    <p class="eyebrow"><span>05</span> /// Collection 02 · 2026 </p>
+    <p class="chap"><b>05</b><span>Collection 02 · 2026</span></p>
     <div class="coll-head">
-      <h2 class="display">VOID</h2>
+      <div>
+        <h2 class="title">VOID</h2>
+        <div class="count"><span class="dotbar " aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span><span>11 pieces</span></div>
+      </div>
       <div class="coll-copy">
         <p class="lead">The refinement: one navy family, only silhouette and surface.</p>
         <p>VOID strips the first collection back to a single navy family. Eleven pieces — coats, jackets, a shirt, trousers, a two-piece dress, shorts and bags — are cut from C68 CORDURA® 29 SP, cotton twill and raw denim, and finished by hand with silver leather patches, crackled-gloss panels, burgundy satin linings and strap-and-buckle hardware. With colour and print removed, the collection is about what remains: silhouette, surface and the way a heavy fabric holds a line.</p>
@@ -248,13 +278,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 
 <section class="contact" id="contact">
   <div class="wrap">
-    <p class="eyebrow"><span>06</span> /// Contact</p>
-    <p class="display">ENICO VECK<span style="color:var(--accent)">.</span></p>
-    <dl class="links">
-      <div><dt>Website</dt><dd><a href="https://enicoveck.com">enicoveck.com</a></dd></div>
-      <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/enicoveck/" rel="noopener">@enicoveck</a></dd></div>
-      <div><dt>Studio</dt><dd>Seoul, Korea</dd></div>
-    </dl>
+    <p class="chap plain"><b>06</b><span>Contact</span></p>
+    <p class="logo">ENICO VECK</p>
+    <p class="logo-sub">SEOUL · KOREA</p>
+    <div class="links">
+      <a href="https://enicoveck.com"><em>Web</em>enicoveck.com</a>
+      <a href="https://www.instagram.com/enicoveck/" rel="noopener"><em>Instagram</em>@enicoveck</a>
+    </div>
+    <p class="credits"><b>ENICO VECK</b> presents three collections by <b>Hyeongseok Baek</b> · concept, pattern and 3D prototype by <b>Hyeongseok Baek</b> · cut, sewn and pressed in the studio · photographed and filmed in Seoul · <b>OTAKU</b> 2025 · <b>VOID</b> 2026 · <b>CINEMA</b> 2026–27</p>
   </div>
 </section>
 </main>
@@ -271,13 +302,49 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   <button class="next" type="button" aria-label="Next">→</button>
 </div>
 
+<script>window.__GRID={c:60,r:75,d:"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"};</script>
 <script>
 (function(){
+  /* hero dot matrix */
+  var cv=document.getElementById('matrix'), G=window.__GRID;
+  if(cv&&G){
+    var raw=atob(G.d), N=G.c*G.r, V=new Float32Array(N), P=new Float32Array(N), K=new Uint8Array(N);
+    for(var i=0;i<N;i++){V[i]=raw.charCodeAt(i)/255;P[i]=Math.random()*6.283;var h=(i*2654435761>>>0)%100;K[i]=h<9?1:0;}
+    var ctx=cv.getContext('2d'), W=0,H=0,cell=0,ox=0,oy=0, still=window.matchMedia('(prefers-reduced-motion: reduce)').matches, run=true, last=0;
+    function size(){var r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);W=cv.width=Math.round(r.width*d);H=cv.height=Math.round(r.height*d);cell=Math.min(W/G.c,H/G.r);ox=(W-cell*G.c)/2;oy=(H-cell*G.r)/2;}
+    function draw(t){
+      ctx.clearRect(0,0,W,H);
+      var scan=(t/5200%1.25)*G.r, rad=cell*.36;
+      for(var y=0;y<G.r;y++){
+        var sb=Math.max(0,1-Math.abs(y-scan)/3)*.35;
+        for(var x=0;x<G.c;x++){
+          var i=y*G.c+x, v=V[i];
+          var f=still?1:.82+.18*Math.sin(t/900+P[i]);
+          var q=v<.34?0:v<.52?.32:v<.7?.6:v<.86?.82:1;
+          var a=Math.min(1,q*f+(q>0?sb:0));
+          var cx=ox+(x+.5)*cell, cy=oy+(y+.5)*cell;
+          if(q===0){ctx.fillStyle='rgba(60,8,16,.16)';}
+          else if(K[i]&&q<.7){ctx.fillStyle='rgba('+(60+50*a|0)+','+(28+26*a|0)+','+(110+100*a|0)+','+(.3+.55*a)+')';}
+          else{ctx.fillStyle='rgba('+(110+145*a|0)+','+(6+34*a*a|0)+','+(16+40*a*a|0)+','+(.22+.78*a)+')';}
+          ctx.beginPath();ctx.arc(cx,cy,rad,0,6.2832);ctx.fill();
+        }
+      }
+    }
+    function loop(t){if(!run)return;if(t-last>48){draw(t);last=t;}requestAnimationFrame(loop);}
+    size();draw(0);
+    window.addEventListener('resize',function(){size();draw(performance.now());});
+    if(!still){
+      if('IntersectionObserver' in window){new IntersectionObserver(function(es){run=es[0].isIntersecting&&!document.hidden;if(run)requestAnimationFrame(loop);}).observe(cv);}
+      else requestAnimationFrame(loop);
+      document.addEventListener('visibilitychange',function(){run=!document.hidden;if(run)requestAnimationFrame(loop);});
+    }
+  }
+  /* lightbox */
   var items=[].slice.call(document.querySelectorAll('.zoom')), lb=document.getElementById('lb'),
-      im=lb.querySelector('img'), cap=lb.querySelector('p'), cur=0, last=null;
+      im=lb.querySelector('img'), cap=lb.querySelector('p'), cur=0, prev=null;
   function show(i){cur=(i+items.length)%items.length;var b=items[cur];im.src=b.dataset.full;im.alt=b.dataset.cap;cap.textContent=b.dataset.cap;}
-  function open(i){last=document.activeElement;show(i);lb.classList.add('open');document.body.style.overflow='hidden';lb.querySelector('.x').focus();}
-  function close(){lb.classList.remove('open');document.body.style.overflow='';if(last)last.focus();}
+  function open(i){prev=document.activeElement;show(i);lb.classList.add('open');document.body.style.overflow='hidden';lb.querySelector('.x').focus();}
+  function close(){lb.classList.remove('open');document.body.style.overflow='';if(prev)prev.focus();}
   items.forEach(function(b,i){b.addEventListener('click',function(){open(i);});});
   lb.querySelector('.x').onclick=close;
   lb.querySelector('.prev').onclick=function(e){e.stopPropagation();show(cur-1);};
@@ -285,6 +352,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   lb.addEventListener('click',function(e){if(e.target===lb)close();});
   document.addEventListener('keydown',function(e){if(!lb.classList.contains('open'))return;
     if(e.key==='Escape')close();else if(e.key==='ArrowLeft')show(cur-1);else if(e.key==='ArrowRight')show(cur+1);});
+  /* active nav */
   var links=[].slice.call(document.querySelectorAll('.idx a'));
   if('IntersectionObserver' in window){
     var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){
