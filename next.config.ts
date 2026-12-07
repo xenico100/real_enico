@@ -41,14 +41,6 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: '/LVMHPrize',
-        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],
-      },
-      {
-        source: '/LVMHPrize/:path*',
-        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],
-      },
-      {
         source: '/admin/:path*',
         headers: [
           { key: 'Cache-Control', value: 'private, no-store, max-age=0' },
@@ -67,13 +59,6 @@ const nextConfig: NextConfig = {
           { key: 'Cache-Control', value: 'private, no-store, max-age=0' },
         ],
       },
-    ];
-  },
-  async rewrites() {
-    return [
-      // Static LVMH Prize 2027 prep board lives in public/LVMHPrize/
-      { source: '/LVMHPrize', destination: '/LVMHPrize/index.html' },
-      { source: '/lvmhprize', destination: '/LVMHPrize/index.html' },
     ];
   },
   images: {
