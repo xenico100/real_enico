@@ -205,7 +205,7 @@ export function CorridorShowroom({ products, collections, overlayOpen, onCommand
                   <button className={styles.productCard} type="button" onClick={() => command({ type: 'open-product', id: product.id, imageIndex: 0 })}>
                     {/* Product images use the same validated catalog sources as the showroom. */}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={product.gallery[0]} alt="" loading="lazy" />
+                    <img src={product.cutoutImg || product.gallery[0]} alt="" loading="lazy" />
                     <span>{product.fullName}</span>
                     <span>{product.priceText}</span>
                   </button>
@@ -226,7 +226,7 @@ export function CorridorShowroom({ products, collections, overlayOpen, onCommand
                       <span className={styles.soldOutMedia}>
                         {/* Product images use the same validated catalog sources as the showroom. */}
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={product.gallery[0]} alt="" loading="lazy" />
+                        <img src={product.cutoutImg || product.gallery[0]} alt="" loading="lazy" />
                         <span className={styles.soldOutBadge} aria-hidden="true">SOLD OUT</span>
                       </span>
                       <span>{product.fullName}</span>

@@ -45,7 +45,7 @@
 .catalogNotice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 24px 0; color: #4b5563; font-size: 13px; }
 .productGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 28px 20px; list-style: none; padding: 0; }
 .productCard { display: flex; flex-direction: column; gap: 8px; width: 100%; background: transparent; border: 0; font-size: 14px; overflow-wrap: anywhere; }
-.productCard img { width: 100%; aspect-ratio: 3 / 4; object-fit: contain; background: #eee; }
+.productCard img { width: 100%; aspect-ratio: 3 / 4; object-fit: contain; padding: 14px; box-sizing: border-box; background: #f1f2f4; }
 .productCard span:last-child { color: #4b5563; }
 .soldOutSection { margin-top: 40px; border-top: 1px solid #d1d5db; padding-top: 24px; }
 .soldOutHeading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
