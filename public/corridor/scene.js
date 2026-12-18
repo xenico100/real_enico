@@ -484,7 +484,8 @@ function animateUI(element, keyframes, options = {}) {
 function syncScrollLock() {
   const modalOpen = parentOverlayOpen;
   const menuOpen = !$('mobileMenuOverlay').hidden;
-  const locked = modalOpen || menuOpen;
+  const mobileDetailOpen = opened !== null && isMobile();
+  const locked = modalOpen || menuOpen || mobileDetailOpen;
   document.querySelector('.site-header').inert = opened !== null || locked;
   document.querySelector('.hud').inert = modalOpen || menuOpen;
   $('mobileMenuOverlay').inert = modalOpen;
@@ -893,7 +894,7 @@ function openPanel(panel) {
   document.body.classList.add('open');
   $('detail').hidden = false;
   $('dScroll').scrollTop = 0;
-  if (detailPose(panel)) beginCameraTransition(isMobile() ? 580 : 680);
+  if (!isMobile() && detailPose(panel)) beginCameraTransition(680);
   hovered = null;
   mouseTarget.set(0, 0);
   canvas.classList.remove('hover');
@@ -905,11 +906,12 @@ function openPanelByIndex(idx) {
 }
 function closeDetail() {
   if (opened === null) return;
+  const wasMobile = isMobile();
   tapGesture = null;
   scenePickBlockedUntil = Math.max(scenePickBlockedUntil, performance.now() + 250);
   opened = null;
   focusedPanel = null;
-  beginCameraTransition(isMobile() ? 520 : 620);
+  if (!wasMobile) beginCameraTransition(620);
   document.body.classList.remove('open');
   $('detail').hidden = true;
   syncScrollLock();
@@ -1059,17 +1061,18 @@ function resize() {
   camera.aspect = innerWidth / innerHeight;
   camera.fov = isMobile() ? 76 : 66;
   camera.updateProjectionMatrix();
-  if (focusedPanel && !parentOverlayOpen && !$('detail').hidden) {
+  if (focusedPanel && !parentOverlayOpen && !$('detail').hidden && !isMobile()) {
     if (detailPose(focusedPanel)) beginCameraTransition(280);
   } else if (!pageLock) {
     progTarget = THREE.MathUtils.clamp(scrollY / maxScroll(), 0, 1);
   }
+  syncScrollLock();
 }
 addEventListener('resize', resize);
 window.visualViewport?.addEventListener('resize', resize);
 let detailSize = '';
 new ResizeObserver(() => {
-  if (!focusedPanel || parentOverlayOpen || $('detail').hidden) return;
+  if (!focusedPanel || parentOverlayOpen || $('detail').hidden || isMobile()) return;
   const size = $('detail').offsetWidth + ':' + $('detail').offsetHeight;
   if (size === detailSize || !detailPose(focusedPanel)) return;
   detailSize = size;
@@ -1107,9 +1110,10 @@ function frame(now) {
   sLook.copy(fa.p).addScaledVector(fa.r, mouse.x * 0.3 * par).addScaledVector(fa.up, -mouse.y * 0.18 * par);
   sUp.copy(f.up);
 
-  const targetPos = opened !== null ? dPose.pos : sPos;
-  const targetLook = opened !== null ? dPose.look : sLook;
-  const targetUp = opened !== null ? dPose.up : sUp;
+  const useDetailCamera = opened !== null && !isMobile();
+  const targetPos = useDetailCamera ? dPose.pos : sPos;
+  const targetLook = useDetailCamera ? dPose.look : sLook;
+  const targetUp = useDetailCamera ? dPose.up : sUp;
   if (cameraTransition) {
     const t = cameraTransition.duration === 0 ? 1 : THREE.MathUtils.clamp((now - cameraTransition.start) / cameraTransition.duration, 0, 1);
     const blend = ease(t);
