@@ -757,6 +757,11 @@ function detailPose(panel) {
   return true;
 }
 
+function isDetailImageUrl(url) {
+  const lower = String(url || '').toLowerCase();
+  return lower.includes('상세페이지') || lower.includes('/detail_') || lower.includes('_detail_') || lower.includes('detail-page');
+}
+
 function fillDetail(idx) {
   const item = ALL_ITEMS[idx];
   $('dCat').textContent = item.catEn;
@@ -766,35 +771,100 @@ function fillDetail(idx) {
     ? (item.price > 0 ? `${item.priceText} · SOLD OUT` : 'SOLD OUT · ARCHIVE')
     : item.priceText;
   $('dPrice').classList.toggle('sold-out', Boolean(item.isSoldOut));
-  $('dAddCartBtn').disabled = Boolean(item.isSoldOut);
 
-  // Un-cropped object-contain thumbnails; clicking opens full un-cropped Product/Collection Detail Modal!
-  const thumbs = $('dThumbs');
-  thumbs.innerHTML = '';
-  (item.gallery || []).slice(0, 4).forEach((gUrl, gIdx) => {
-    const b = document.createElement('button');
-    b.className = 'd-thumb' + (gIdx === 0 ? ' on' : '');
-    b.type = 'button';
-    b.innerHTML = `<img src="${escapeHTML(gUrl)}" alt="${escapeHTML(item.title)} ${gIdx + 1}" loading="lazy" decoding="async">`;
-    b.onclick = () => {
-      if (item.isCollection) openModal('collectionDetail', { id: item.id, imgIdx: gIdx });
-      else openModal('productDetail', { prodIdx: idx, imgIdx: gIdx });
-    };
-    thumbs.append(b);
-  });
+  const addBtn = $('dAddCartBtn');
+  const checkoutBtn = $('dCheckoutBtn');
+  const naverLink = $('dNaverLink');
+  const actionsWrap = addBtn.parentElement;
 
   if (item.isCollection) {
-    $('dAddCartBtn').textContent = `컬렉션 룩북 열기 (${item.itemsCount}장)`;
-    $('dAddCartBtn').onclick = () => openModal('collectionDetail', { id: item.id, imgIdx: 0 });
-    $('dFullViewBtn').textContent = '다른 컬렉션 보기';
-    $('dFullViewBtn').onclick = () => openPanelByIndex(PIECES.length + (item.num % COLLECTIONS.length));
+    addBtn.disabled = false;
+    addBtn.hidden = false;
+    addBtn.textContent = '다른 컬렉션 보기';
+    addBtn.onclick = () => openPanelByIndex(PIECES.length + (item.num % COLLECTIONS.length));
+    checkoutBtn.hidden = true;
+    naverLink.hidden = true;
+    actionsWrap.classList.add('single');
+  } else if (item.isSoldOut) {
+    addBtn.disabled = true;
+    addBtn.hidden = false;
+    addBtn.textContent = '품절 · SOLD OUT';
+    addBtn.onclick = null;
+    checkoutBtn.hidden = true;
+    naverLink.hidden = true;
+    actionsWrap.classList.add('single');
   } else {
-    $('dAddCartBtn').textContent = item.isSoldOut ? '품절 · SOLD OUT' : bridgeState.cartIds.includes(item.id) ? '장바구니에 담긴 상품' : '장바구니 담기';
-    $('dAddCartBtn').onclick = () => {
-      if (!item.isSoldOut) send('add-to-cart', { id: item.id });
-    };
-    $('dFullViewBtn').textContent = '사진·상세 보기';
-    $('dFullViewBtn').onclick = () => openModal('productDetail', { prodIdx: idx, imgIdx: 0 });
+    addBtn.disabled = false;
+    addBtn.hidden = false;
+    addBtn.textContent = bridgeState.cartIds.includes(item.id) ? '장바구니 담김' : '장바구니 담기';
+    addBtn.onclick = () => send('add-to-cart', { id: item.id });
+    checkoutBtn.disabled = false;
+    checkoutBtn.hidden = false;
+    checkoutBtn.textContent = '바로 구매';
+    checkoutBtn.onclick = () => send('checkout', { id: item.id });
+    if (item.smartstoreUrl && /^https?:\/\//i.test(item.smartstoreUrl)) {
+      naverLink.href = item.smartstoreUrl;
+      naverLink.hidden = false;
+    } else {
+      naverLink.hidden = true;
+    }
+    actionsWrap.classList.remove('single');
+  }
+
+  const descEl = $('dDesc');
+  const descText = String(item.description || '').trim();
+  if (descText && descText !== item.title && descText !== item.fullName) {
+    descEl.textContent = descText;
+    descEl.hidden = false;
+  } else {
+    descEl.textContent = '';
+    descEl.hidden = true;
+  }
+
+  const gallery = Array.from(new Set((item.gallery || []).filter(Boolean)));
+  const detailImg = String(item.detailImageUrl || '').trim() || gallery.find(isDetailImageUrl) || '';
+  const photos = detailImg ? gallery.filter(url => url !== detailImg) : gallery;
+  const visiblePhotos = photos.length ? photos : gallery;
+
+  const detailSection = $('dDetailSection');
+  const detailMedia = $('dDetailMedia');
+  const photosSection = $('dPhotosSection');
+  const photosTitle = $('dPhotosTitle');
+  const photoStream = $('dPhotoStream');
+  const mediaKey = `${item.id}|${detailImg}|${visiblePhotos.join('|')}`;
+  if (photoStream.dataset.mediaKey === mediaKey) return;
+  photoStream.dataset.mediaKey = mediaKey;
+
+  detailMedia.innerHTML = '';
+  if (detailImg) {
+    const img = document.createElement('img');
+    img.src = detailImg;
+    img.alt = `${item.title} 상세 정보`;
+    img.loading = 'eager';
+    img.decoding = 'async';
+    detailMedia.append(img);
+    detailSection.hidden = false;
+  } else {
+    detailSection.hidden = true;
+  }
+
+  photoStream.innerHTML = '';
+  if (visiblePhotos.length) {
+    photosTitle.textContent = item.isCollection ? `LOOKBOOK (${visiblePhotos.length})` : `PHOTOS (${visiblePhotos.length})`;
+    visiblePhotos.forEach((gUrl, gIdx) => {
+      const fig = document.createElement('figure');
+      fig.className = 'd-photo-item';
+      const img = document.createElement('img');
+      img.src = gUrl;
+      img.alt = `${item.title} ${gIdx + 1}`;
+      img.loading = gIdx < 3 ? 'eager' : 'lazy';
+      img.decoding = 'async';
+      fig.append(img);
+      photoStream.append(fig);
+    });
+    photosSection.hidden = false;
+  } else {
+    photosSection.hidden = true;
   }
 }
 
@@ -809,7 +879,7 @@ function openPanel(panel) {
   send('select', { id: ALL_ITEMS[panel.i].id, kind: ALL_ITEMS[panel.i].isCollection ? 'collection' : 'product' });
   document.body.classList.add('open');
   $('detail').hidden = false;
-  $('detail').scrollTop = 0;
+  $('dScroll').scrollTop = 0;
   if (detailPose(panel)) beginCameraTransition(isMobile() ? 580 : 680);
   hovered = null;
   mouseTarget.set(0, 0);
@@ -899,6 +969,16 @@ function bindOutsideScroll(surface, active, dismiss) {
   surface.addEventListener('touchcancel', () => { gesture = null; }, { passive: true });
 }
 bindOutsideScroll(canvas, () => opened !== null && !parentOverlayOpen && $('mobileMenuOverlay').hidden, closeDetail);
+// Keep wheel scrolling inside the inline detail panel from chaining into the corridor scroll.
+$('detail').addEventListener('wheel', event => {
+  event.stopPropagation();
+  const scroller = $('dScroll');
+  if (!scroller) return;
+  const maxTop = scroller.scrollHeight - scroller.clientHeight;
+  if (maxTop <= 0 || (event.deltaY < 0 && scroller.scrollTop <= 0) || (event.deltaY > 0 && scroller.scrollTop >= maxTop)) {
+    event.preventDefault();
+  }
+}, { passive: false });
 function applyBridgeState() {
   const wasOpen = parentOverlayOpen;
   parentOverlayOpen = Boolean(bridgeState.overlayOpen);

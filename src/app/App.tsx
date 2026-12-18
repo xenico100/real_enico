@@ -140,6 +140,13 @@ function Storefront({ initialProducts = [], initialCollections = [], initialPopu
         if (collections.some(collection => collection.id === command.id)) openOverlay({ type: 'collection', id: command.id, imageIndex: command.imageIndex });
         break;
       case 'add-to-cart': void addCurrentProduct(command.id, reply); break;
+      case 'checkout': {
+        const intent = overlayIntent.current;
+        void addCurrentProduct(command.id, reply).then(added => {
+          if (added && intent === overlayIntent.current) openOverlay({ type: 'cart' });
+        });
+        break;
+      }
       case 'open-cart': void openCart(); break;
       case 'open-info':
         openOverlay({ type: 'info', info: command.info });

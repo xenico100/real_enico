@@ -31,6 +31,7 @@ test('malformed and unrelated messages cannot invoke storefront commands', () =>
 
 test('cart commands discard client-supplied prices, names, and availability', () => {
   assert.deepEqual(parseCorridorEvent({ channel: CORRIDOR_CHANNEL, type: 'add-to-cart', id: 'a', price: 1, name: 'forged', isSoldOut: false }), { type: 'add-to-cart', id: 'a' });
+  assert.deepEqual(parseCorridorEvent({ channel: CORRIDOR_CHANNEL, type: 'checkout', id: 'a', price: 1, name: 'forged', isSoldOut: false }), { type: 'checkout', id: 'a' });
   assert.deepEqual(parseCorridorEvent({ channel: CORRIDOR_CHANNEL, type: 'open-product', id: 'a', imageIndex: 3 }), { type: 'open-product', id: 'a', imageIndex: 3 });
 });
 

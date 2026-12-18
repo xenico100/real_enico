@@ -21,7 +21,7 @@ export type CorridorEvent =
   | { type: 'ready' | 'scene-ready' | 'open-cart' | 'open-community' | 'open-shop-info' | 'close-overlay' }
   | { type: 'open-info'; info: 'about' | 'contact' | 'mypage' }
   | { type: 'open-product' | 'open-collection'; id: string; imageIndex: number }
-  | { type: 'add-to-cart'; id: string }
+  | { type: 'add-to-cart' | 'checkout'; id: string }
   | { type: 'select'; id: string; kind: 'product' | 'collection' };
 
 /** Commands carry IDs only. The parent resolves prices and stock from its current catalog. */
@@ -36,7 +36,7 @@ export function parseCorridorEvent(data: unknown): CorridorEvent | null {
     return { type: 'open-info', info: value.info as 'about' | 'contact' | 'mypage' };
   }
   if (typeof value.id !== 'string' || !value.id || value.id.length > 128) return null;
-  if (value.type === 'add-to-cart') return { type: 'add-to-cart', id: value.id };
+  if (value.type === 'add-to-cart' || value.type === 'checkout') return { type: value.type, id: value.id };
   if (value.type === 'select' && (value.kind === 'product' || value.kind === 'collection')) {
     return { type: 'select', id: value.id, kind: value.kind };
   }
@@ -91,12 +91,17 @@ export function buildCorridorCatalog(products: Product[], collections: Collectio
         priceText: product.price > 0 ? `${product.price.toLocaleString('ko-KR')}원` : product.isSoldOut ? 'ARCHIVE' : '가격 문의',
         isSoldOut: Boolean(product.isSoldOut), hasCutout: Boolean(asset), cutoutImg: asset?.cutoutImg || product.image,
         attachment: asset?.attachment || defaultAttachment, mountStyle: asset?.mountStyle || 'clip',
+        description: product.description || '',
+        detailImageUrl: product.detailImageUrl || '',
+        smartstoreUrl: product.smartstoreUrl || '',
         gallery: product.images.length ? product.images : [product.image],
       };
     }),
     collections: collections.filter(collection => !collection.is3dTest).sort((a, b) => (collectionOrder.get(a.id) ?? 1000) - (collectionOrder.get(b.id) ?? 1000) || a.id.localeCompare(b.id)).map((collection, index) => ({
       id: collection.id, kind: 'collection', num: index + 1, title: collection.title,
-      sub: collection.description, season: collection.season,
+      sub: collection.description,
+      description: collection.fullDescription || collection.description || '',
+      season: collection.season,
       frameImg: collectionAssets[collection.id]?.frameImg || collection.image,
       gallery: collection.images.length ? collection.images : [collection.image],
       itemsCount: collection.images.length || collection.items,

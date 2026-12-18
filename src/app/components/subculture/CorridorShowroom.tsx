@@ -174,7 +174,7 @@ export function CorridorShowroom({ products, collections, overlayOpen, onCommand
         key={`${identity}:${attempt}`}
         ref={iframeRef}
         className={styles.scene}
-        src="/corridor/index.html?v=20261219-r10"
+        src="/corridor/index.html?v=20261219-r11"
         title="ENICO VECK — 천장 와이어 의류 전시"
         onLoad={() => { synchronize(); observeSceneMenu(); }}
         inert={overlayOpen || fallback}
