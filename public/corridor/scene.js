@@ -671,7 +671,20 @@ function visibleAtHit(hit) {
   if (!mask) return true;
   const x = THREE.MathUtils.clamp(Math.floor(hit.uv.x * mask.w), 0, mask.w - 1);
   const y = THREE.MathUtils.clamp(Math.floor((1 - hit.uv.y) * mask.h), 0, mask.h - 1);
-  return mask.pixels[(y * mask.w + x) * 4 + 3] > 36;
+  if (mask.pixels[(y * mask.w + x) * 4 + 3] > 36) return true;
+  // Forgive clicks inside strap gaps or hollow cutouts (e.g. bags, pants, dolls).
+  const rx = Math.max(4, Math.round(mask.w * 0.1));
+  const ry = Math.max(4, Math.round(mask.h * 0.1));
+  const stepX = Math.max(2, Math.round(rx / 3));
+  const stepY = Math.max(2, Math.round(ry / 3));
+  for (let dy = -ry; dy <= ry; dy += stepY) {
+    const sy = THREE.MathUtils.clamp(y + dy, 0, mask.h - 1);
+    for (let dx = -rx; dx <= rx; dx += stepX) {
+      const sx = THREE.MathUtils.clamp(x + dx, 0, mask.w - 1);
+      if (mask.pixels[(sy * mask.w + sx) * 4 + 3] > 36) return true;
+    }
+  }
+  return false;
 }
 
 function pick(event) {

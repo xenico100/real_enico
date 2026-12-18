@@ -381,20 +381,20 @@
       "mountStyle": "ring"
     },
     "c162afaf-570f-4e5e-926b-740a7a77aeb8": {
-      "cutoutImg": "/corridor/assets/cutouts/garment_19.webp",
+      "cutoutImg": "/corridor/assets/cutouts/garment_gaori.webp",
       "attachment": {
-        "aspect": 1.013831,
+        "aspect": 1.037736,
         "center": [
-          0.59004,
-          0.03043
+          0.639545,
+          0.033019
         ],
         "left": [
-          0.28581,
-          0.10512
+          0.300455,
+          0.139623
         ],
         "right": [
-          0.71351,
-          0.06639
+          0.729545,
+          0.01
         ]
       },
       "mountStyle": "ring"
