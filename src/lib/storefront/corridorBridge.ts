@@ -63,7 +63,11 @@ function splitName(name: string) {
 
 export function buildCorridorCatalog(products: Product[], collections: Collection[]) {
   return {
-    pieces: visibleCorridorProducts(products).sort((a, b) => (productOrder.get(a.id) ?? 1000) - (productOrder.get(b.id) ?? 1000) || a.id.localeCompare(b.id)).map((product, index) => {
+    pieces: visibleCorridorProducts(products).sort((a, b) =>
+      Number(Boolean(a.isSoldOut)) - Number(Boolean(b.isSoldOut)) ||
+      (productOrder.get(a.id) ?? 1000) - (productOrder.get(b.id) ?? 1000) ||
+      a.id.localeCompare(b.id)
+    ).map((product, index) => {
       const asset = productAssets[product.id];
       return {
         id: product.id, kind: 'product', num: index + 1, ...splitName(product.name),

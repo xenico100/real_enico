@@ -39,18 +39,25 @@ test('sold-out, missing, test and invalid-price products cannot be purchased', (
   for (const product of [undefined, makeProduct({ isSoldOut: true }), makeProduct({ price: 0 }), makeProduct({ price: NaN }), makeProduct({ price: 1.2 }), makeProduct({ price: -1 }), makeProduct({ id: 'manual-nicepay-test-10krw' })]) assert.equal(isPurchasableProduct(product), false);
 });
 
-test('asset geometry follows the product ID when inventory ordering changes', () => {
+test('asset geometry follows the product ID while sold-out products are lined up at the end', () => {
   const film = makeProduct({ id: 'f8958fbd-4c5d-47b8-8ff8-f0906710af77', name: 'FILM PANTS 블랙 팬츠', category: '팬츠', isSoldOut: true, price: 150000 });
-  const shirt = makeProduct({ id: '0bd32ac1-282a-4d1f-bc96-e448e5147975' });
-  const first = buildCorridorCatalog([film, shirt], []).pieces;
-  const reordered = buildCorridorCatalog([shirt, film], []).pieces;
+  const shirt = makeProduct({ id: '0bd32ac1-282a-4d1f-bc96-e448e5147975', isSoldOut: false });
+  const jacket = makeProduct({ id: '7cd29c56-20a4-4677-813e-adbf1043b256', name: 'Re: flower of evil jacket', category: '아우터', isSoldOut: true, price: 220000 });
+  const first = buildCorridorCatalog([film, jacket, shirt], []).pieces;
+  const reordered = buildCorridorCatalog([shirt, film, jacket], []).pieces;
   assert.deepEqual(first, reordered);
-  assert.match(first[0].cutoutImg, /garment_00.webp$/);
-  assert.match(first[1].cutoutImg, /garment_01.webp$/);
-  assert.equal(first[0].isSoldOut, true);
-  assert.equal(first[0].price, 150000);
-  assert.equal(first[0].priceText, '150,000원');
-  assert.equal(first[1].mountStyle, 'existing');
+  assert.equal(first[0].id, shirt.id);
+  assert.equal(first[0].isSoldOut, false);
+  assert.match(first[0].cutoutImg, /garment_01.webp$/);
+  assert.equal(first[0].mountStyle, 'existing');
+  assert.equal(first[1].id, film.id);
+  assert.equal(first[1].isSoldOut, true);
+  assert.match(first[1].cutoutImg, /garment_00.webp$/);
+  assert.equal(first[1].price, 150000);
+  assert.equal(first[1].priceText, '150,000원');
+  assert.equal(first[2].id, jacket.id);
+  assert.equal(first[2].isSoldOut, true);
+  assert.match(first[2].cutoutImg, /garment_12.webp$/);
 });
 
 test('new actual products use their own image; hidden payment fixtures never enter the scene', () => {

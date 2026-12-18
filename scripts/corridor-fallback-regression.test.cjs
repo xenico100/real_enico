@@ -56,7 +56,7 @@ function harness({ savedMode, storageBlocked = false } = {}) {
   const props = { products, collections, overlayOpen: false, onCommand: (command, reply) => { commands.push(command); reply('확인'); } };
   const imports = {
     react: hooks,
-    'react/jsx-runtime': { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }), Fragment: 'fragment' },
+    'react/jsx-runtime': { jsx: (type, props, key) => ({ type, props, key }), jsxs: (type, props, key) => ({ type, props, key }), Fragment: 'fragment' },
     '@/lib/storefront/corridorBridge': { CORRIDOR_CHANNEL: channel, buildCorridorCatalog: (pieces, collections) => ({ pieces, collections }), parseCorridorEvent: data => data?.channel === channel && ['ready', 'scene-ready', 'open-cart'].includes(data.type) ? { type: data.type } : null },
     '@/app/context/FashionCartContext': { useFashionCart: () => ({ cart: [...cart] }) },
     '@/app/context/AuthContext': { useAuth: () => ({ isAuthenticated: false, isAuthReady: true }) },
@@ -302,4 +302,21 @@ test('2D toggle belongs to the header menu column, not a floating bottom overlay
   assert.match(rule, /position: relative/);
   assert.doesNotMatch(rule, /bottom:|left: 50%|translateX/);
   assert.match(css, /\.catalogActions \{[^}]*flex-direction: column/);
+});
+
+test('2D fallback lines up sold-out products in a dedicated end section and 3D key reacts to sold-out changes', () => {
+  const h = harness();
+  const initialKey = h.all().find(n => n.type === 'iframe').key;
+  h.props.products = [
+    { ...h.props.products[0], isSoldOut: true },
+    h.props.products[1],
+  ];
+  h.render();
+  const updatedKey = h.all().find(n => n.type === 'iframe').key;
+  assert.notEqual(updatedKey, initialKey);
+  h.toggle();
+  const soldOutSection = h.all().find(n => n.props?.['aria-label'] === '품절 상품');
+  assert.ok(soldOutSection);
+  assert.match(JSON.stringify(soldOutSection), /SOLD OUT/);
+  assert.match(JSON.stringify(soldOutSection), /품절 셔츠/);
 });

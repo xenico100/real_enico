@@ -208,6 +208,9 @@
     transition: width .25s var(--ease), background .2s;
   }
   .tick.col-tick i { background: var(--accent); width: 12px; }
+  .tick.sold-out-start { margin-top: 8px; }
+  .tick.sold-out-tick i { background: #d1d5db; width: 6px; }
+  .tick.sold-out-tick:hover i { width: 14px; background: var(--soft); }
   .tick span {
     font: 600 9.5px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase;
     opacity: 0; transform: translateX(6px);

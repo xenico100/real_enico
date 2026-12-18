@@ -42,7 +42,12 @@ export function CorridorShowroom({ products, collections, overlayOpen, onCommand
   const { cart } = useFashionCart();
   const { isAuthenticated, isAuthReady } = useAuth();
   const catalog = useMemo(() => buildCorridorCatalog(products, collections), [products, collections]);
-  const identity = [...catalog.pieces.map(item => item.id), ...catalog.collections.map(item => item.id)].sort().join(':');
+  const inStockPieces = useMemo(() => catalog.pieces.filter(product => !product.isSoldOut), [catalog.pieces]);
+  const soldOutPieces = useMemo(() => catalog.pieces.filter(product => product.isSoldOut), [catalog.pieces]);
+  const identity = [
+    ...catalog.pieces.map(item => `${item.id}:${item.isSoldOut ? 1 : 0}`),
+    ...catalog.collections.map(item => item.id),
+  ].join(':');
   const state = useMemo(() => ({
     cartCount: cart.reduce((count, item) => count + item.quantity, 0),
     cartIds: cart.map(item => item.id),
@@ -169,7 +174,7 @@ export function CorridorShowroom({ products, collections, overlayOpen, onCommand
         key={`${identity}:${attempt}`}
         ref={iframeRef}
         className={styles.scene}
-        src="/corridor/index.html?v=20261106-r7"
+        src="/corridor/index.html?v=20261219-r8"
         title="ENICO VECK — 천장 와이어 의류 전시"
         onLoad={() => { synchronize(); observeSceneMenu(); }}
         inert={overlayOpen || fallback}
@@ -193,19 +198,45 @@ export function CorridorShowroom({ products, collections, overlayOpen, onCommand
             <p role="status">{fallback ? '3D 전시를 열 수 없어 상품 목록을 표시합니다.' : '상품 목록'}</p>
             {fallback && <button type="button" onClick={() => changeMode('3d')}>3D 전시 다시 열기</button>}
           </div>
-          <ul className={styles.productGrid}>
-            {catalog.pieces.map(product => (
-              <li key={product.id}>
-                <button className={styles.productCard} type="button" onClick={() => command({ type: 'open-product', id: product.id, imageIndex: 0 })}>
-                  {/* Product images use the same validated catalog sources as the showroom. */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={product.gallery[0]} alt="" loading="lazy" />
-                  <span>{product.fullName}</span>
-                  <span>{product.priceText}{product.isSoldOut ? ' · 품절' : ''}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          {!!inStockPieces.length && (
+            <ul className={styles.productGrid}>
+              {inStockPieces.map(product => (
+                <li key={product.id}>
+                  <button className={styles.productCard} type="button" onClick={() => command({ type: 'open-product', id: product.id, imageIndex: 0 })}>
+                    {/* Product images use the same validated catalog sources as the showroom. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={product.gallery[0]} alt="" loading="lazy" />
+                    <span>{product.fullName}</span>
+                    <span>{product.priceText}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {!!soldOutPieces.length && (
+            <section className={styles.soldOutSection} aria-label="품절 상품">
+              <div className={styles.soldOutHeading}>
+                <h2>SOLD OUT</h2>
+                <span>ARCHIVE ({soldOutPieces.length})</span>
+              </div>
+              <ul className={`${styles.productGrid} ${styles.soldOutGrid}`}>
+                {soldOutPieces.map(product => (
+                  <li key={product.id}>
+                    <button className={`${styles.productCard} ${styles.soldOutCard}`} type="button" onClick={() => command({ type: 'open-product', id: product.id, imageIndex: 0 })}>
+                      <span className={styles.soldOutMedia}>
+                        {/* Product images use the same validated catalog sources as the showroom. */}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={product.gallery[0]} alt="" loading="lazy" />
+                        <span className={styles.soldOutBadge} aria-hidden="true">SOLD OUT</span>
+                      </span>
+                      <span>{product.fullName}</span>
+                      <span>{product.priceText} · 품절</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           {!catalog.pieces.length && <p>현재 판매 중인 상품이 없습니다.</p>}
           {!!catalog.collections.length && <section className={styles.collections} aria-label="컬렉션">
             <h2>컬렉션</h2>

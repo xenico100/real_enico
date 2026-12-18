@@ -161,10 +161,59 @@ const pieceTextures = PIECES.map(p => loadTex(p.cutoutImg));
 const colTextures = COLLECTIONS.map(c => loadTex(c.frameImg));
 
 const END_ALCOVE_U = 0.968;
+const SOLD_OUT_END_U = 0.940;
+const firstSoldOutIdx = PIECES.findIndex(p => p.isSoldOut);
+const inStockCount = firstSoldOutIdx === -1 ? PIECES.length : firstSoldOutIdx;
+const soldOutCount = PIECES.length - inStockCount;
+const desiredSoldStep = 6.2 / LEN;
+const maxSoldSpan = soldOutCount > 0 ? Math.min(0.42, Math.max(0.085, (soldOutCount / Math.max(1, PIECES.length)) * 0.72)) : 0;
+const soldOutSpan = soldOutCount > 1 ? Math.min(desiredSoldStep * (soldOutCount - 1), maxSoldSpan) : 0;
+const soldOutStartU = SOLD_OUT_END_U - soldOutSpan;
+const soldOutGap = Math.min(0.036, Math.max(0.018, 12 / LEN));
+const inStockEndU = soldOutCount > 0 && inStockCount > 0
+  ? Math.max(ENTRY + 0.08, soldOutStartU - soldOutGap)
+  : 0.905;
+
 const itemU = ALL_ITEMS.map((item, idx) => {
   if (item.isCollection) return END_ALCOVE_U;
-  return ENTRY + 0.022 + (idx + 0.35) * ((0.905 - ENTRY - 0.022) / PIECES.length);
+  if (soldOutCount === 0) {
+    return ENTRY + 0.022 + (idx + 0.35) * ((0.905 - ENTRY - 0.022) / PIECES.length);
+  }
+  if (inStockCount === 0) {
+    return ENTRY + 0.022 + (idx + 0.35) * ((SOLD_OUT_END_U - ENTRY - 0.022) / PIECES.length);
+  }
+  if (idx < inStockCount) {
+    return ENTRY + 0.022 + (idx + 0.35) * ((inStockEndU - ENTRY - 0.022) / inStockCount);
+  }
+  if (soldOutCount === 1) return SOLD_OUT_END_U;
+  return soldOutStartU + ((idx - inStockCount) / (soldOutCount - 1)) * soldOutSpan;
 });
+
+let soldOutBadgeTexture = null;
+function getSoldOutBadgeTexture() {
+  if (soldOutBadgeTexture) return soldOutBadgeTexture;
+  const badgeCanvas = document.createElement('canvas');
+  badgeCanvas.width = 256;
+  badgeCanvas.height = 72;
+  const ctx = badgeCanvas.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#fff7f7';
+    ctx.fillRect(0, 0, 256, 72);
+    ctx.strokeStyle = '#b8001f';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(3, 3, 250, 66);
+    ctx.fillStyle = '#b8001f';
+    ctx.font = '700 30px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('SOLD OUT', 128, 38);
+  }
+  const tex = new THREE.CanvasTexture(badgeCanvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  soldOutBadgeTexture = tex;
+  return tex;
+}
 
 // Ceiling cables and clip hangers use the original cutout proportions and contours.
 function addSuspension(mesh, f, w, h, i, echo) {
@@ -262,7 +311,7 @@ function addSuspension(mesh, f, w, h, i, echo) {
   return { rig, material };
 }
 
-function hangGarment(i, u, w, h, along, yaw, topY, echo = false) {
+function hangGarment(i, u, w, h, along, yaw, topY, echo = false, isSoldOut = false) {
   const f = frameAt(u);
   const y = f.up.clone();
   const n = f.t.clone().negate().applyAxisAngle(y, yaw).normalize();
@@ -273,23 +322,47 @@ function hangGarment(i, u, w, h, along, yaw, topY, echo = false) {
   const mat = new THREE.MeshBasicMaterial({
     map: pieceTextures[i], transparent: true, alphaTest: 0.03,
     opacity: 0, fog: true, side: THREE.DoubleSide, forceSinglePass: true,
+    color: isSoldOut ? 0xe5e7eb : 0xffffff,
   });
   const mesh = new THREE.Mesh(createGarmentGeometry(w, h, i + 1), mat);
   mesh.position.copy(pos);
   mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, n));
   mesh.userData.globalIdx = i;
+  let badgeMat = null;
+  if (isSoldOut && !echo) {
+    const badgeW = Math.min(1.02, Math.max(0.76, w * 0.48));
+    const badgeH = badgeW * (72 / 256);
+    badgeMat = new THREE.MeshBasicMaterial({
+      map: getSoldOutBadgeTexture(), transparent: true, opacity: 0,
+      fog: true, side: THREE.DoubleSide, forceSinglePass: true,
+    });
+    const badge = new THREE.Mesh(new THREE.PlaneGeometry(badgeW, badgeH), badgeMat);
+    badge.position.set(0, -h * 0.5 - badgeH * 0.72, 0.04);
+    mesh.add(badge);
+  }
   scene.add(mesh);
   const suspension = addSuspension(mesh, f, w, h, i, echo);
   panels.push({
     mesh, i, n, x, y, w, h, echo, u, mount: 'wire',
-    suspension, isCollection: false,
+    suspension, isCollection: false, isSoldOut, badgeMat,
   });
 }
 
 // All main pieces hang upright inside the corridor, clear of its walls and floor.
+// Sold-out archive pieces are lined up cleanly in uniform rows at the end of the corridor.
 PIECES.forEach((p, i) => {
   const aspect = GARMENT_ATTACHMENTS[i].aspect;
   const maxH = p.catEn === 'Dolls' ? 2.0 : p.catEn === 'Bags' ? 2.65 : p.catEn === 'Shirts' ? 3.6 : 4.0;
+  if (p.isSoldOut) {
+    const soldIdx = Math.max(0, i - inStockCount);
+    const soldScale = 0.88;
+    const w = Math.min(3.0, maxH * aspect) * soldScale, h = w / aspect;
+    const side = soldIdx % 2 === 0 ? 1 : -1;
+    const yaw = side * 0.18;
+    const topY = 1.68;
+    hangGarment(i, itemU[i], w, h, side * 2.20, yaw, topY, false, true);
+    return;
+  }
   // The lead piece (first item in the corridor) hangs a touch larger than the rest.
   const frontScale = i === 0 ? 1.18 : 1;
   const w = Math.min(3.25, maxH * aspect) * frontScale, h = w / aspect;
@@ -299,14 +372,16 @@ PIECES.forEach((p, i) => {
   hangGarment(i, itemU[i], w, h, side * 1.95, yaw, topY);
 });
 
-// Smaller pieces also hang from ceiling cables on the opposite side of each bay.
-for (let k = 0; k < PIECES.length - 1; k++) {
-  const u = itemU[k] + (itemU[k + 1] - itemU[k]) * 0.52;
-  const i = (k * 3 + 2) % PIECES.length;
-  const aspect = GARMENT_ATTACHMENTS[i].aspect;
-  const w = Math.min(2.05, 2.45 * aspect), h = w / aspect;
-  const side = k % 2 === 0 ? -1 : 1;
-  hangGarment(i, u, w, h, side * 2.45, -side * 0.22, 1.42 + (k % 3) * 0.16, true);
+// Smaller pieces also hang from ceiling cables on the opposite side of each active bay.
+if (inStockCount > 1) {
+  for (let k = 0; k < inStockCount - 1; k++) {
+    const u = itemU[k] + (itemU[k + 1] - itemU[k]) * 0.52;
+    const i = (k * 3 + 2) % inStockCount;
+    const aspect = GARMENT_ATTACHMENTS[i].aspect;
+    const w = Math.min(2.05, 2.45 * aspect), h = w / aspect;
+    const side = k % 2 === 0 ? -1 : 1;
+    hangGarment(i, u, w, h, side * 2.45, -side * 0.22, 1.42 + (k % 3) * 0.16, true);
+  }
 }
 
 // 3 Framed Collections at the end of the corridor
@@ -462,10 +537,15 @@ let active = -1;
 
 ALL_ITEMS.forEach((item, idx) => {
   const t = document.createElement('button');
-  t.className = 'tick' + (item.isCollection ? ' col-tick' : '');
+  const classes = ['tick'];
+  if (item.isCollection) classes.push('col-tick');
+  if (item.isSoldOut) classes.push('sold-out-tick');
+  if (!item.isCollection && idx === firstSoldOutIdx && inStockCount > 0) classes.push('sold-out-start');
+  t.className = classes.join(' ');
   t.type = 'button';
   const tickPrefix = item.isCollection ? `C0${item.num}` : pad(idx + 1);
-  t.innerHTML = `<span>${tickPrefix} · ${escapeHTML(item.title)}</span><i></i>`;
+  const soldSuffix = !item.isCollection && item.isSoldOut ? ' · SOLD OUT' : '';
+  t.innerHTML = `<span>${tickPrefix} · ${escapeHTML(item.title)}${soldSuffix}</span><i></i>`;
   t.onclick = () => goTo(idx, { openOnArrival: item.isCollection });
   ticks.append(t);
 });
@@ -882,8 +962,12 @@ function frame(now) {
   lineMat.opacity += ((lineTarget * intro) - lineMat.opacity) * Math.min(1, dt * 6);
   panels.forEach(p => {
     const introOpacity = THREE.MathUtils.smoothstep(intro, 0.16, 0.82);
-    p.mesh.material.opacity = p === focusedPanel ? 1 : (p.echo ? 0.85 : 1) * introOpacity;
+    const activeSoldOut = p.isSoldOut && (p === focusedPanel || p === hovered);
+    const baseOpacity = p === focusedPanel ? 1 : (p.echo ? 0.85 : p.isSoldOut ? (activeSoldOut ? 1 : 0.84) : 1);
+    p.mesh.material.opacity = baseOpacity * introOpacity;
+    if (p.isSoldOut) p.mesh.material.color.setHex(activeSoldOut ? 0xffffff : 0xe5e7eb);
     if (p.suspension) p.suspension.material.opacity = p.mesh.material.opacity;
+    if (p.badgeMat) p.badgeMat.opacity = p.mesh.material.opacity;
   });
 
   if (!pageLock) prog += (progTarget - prog) * (reduceMotion ? 1 : 1 - Math.exp(-dt * (isMobile() ? 14 : 10)));
