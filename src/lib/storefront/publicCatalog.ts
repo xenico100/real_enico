@@ -1,5 +1,6 @@
 import { buildProductCatalog, NICEPAY_TEST_PRODUCT_ID } from '@/lib/storefront/productCatalog';
 import { buildCollectionCatalog } from '@/lib/storefront/collectionCatalog';
+import { isProductTitleMarkedSoldOut } from '@/lib/storefront/productAvailability';
 import { isStorefrontProductVisible } from '@/lib/storefront/productDisplay';
 import type { StorefrontCollectionRow, StorefrontProductRow } from '@/lib/storefront/shared';
 
@@ -39,7 +40,8 @@ export function buildPublicStorefrontCatalog(productRows: StorefrontProductRow[]
   const products = buildProductCatalog(visibleRows.map(publicProductRow))
     .filter((product) => visibleIds.has(product.id) &&
       product.id !== NICEPAY_TEST_PRODUCT_ID && !TEST_TITLE.test(product.name) &&
-      Number.isSafeInteger(product.price) && product.price > 0)
+      Number.isSafeInteger(product.price) &&
+      (product.price > 0 || (Boolean(product.isSoldOut) && product.price === 0 && isProductTitleMarkedSoldOut(product.name))))
     .map((product) => ({
       ...product,
       isSoldOut: Boolean(product.isSoldOut),

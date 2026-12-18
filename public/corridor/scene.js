@@ -76,7 +76,12 @@ const LINE_COLOR = 0x8a8e96;
 scene.background = new THREE.Color(BG_COLOR);
 scene.fog = new THREE.Fog(BG_COLOR, 18, 105);
 
-// Curved corridor path ending in a straight gallery hall for the 3 Collection Frames
+const firstSoldOutIdx = PIECES.findIndex(p => p.isSoldOut);
+const inStockCount = firstSoldOutIdx === -1 ? PIECES.length : firstSoldOutIdx;
+const soldOutCount = PIECES.length - inStockCount;
+const SOLD_OUT_STEP_LEN = 5.6;
+
+// Curved corridor path ending in a straight gallery hall for sold-out archive rows and the 3 Collection Frames
 const pts = [new THREE.Vector3(0, 0, 16), new THREE.Vector3(0, 0, 4)];
 for (let i = 1; i <= 15; i++) {
   const d = Math.min(1, i / 3);
@@ -87,15 +92,18 @@ for (let i = 1; i <= 15; i++) {
   ));
 }
 const lastP = pts[pts.length - 1];
-pts.push(new THREE.Vector3(lastP.x, lastP.y, lastP.z - 22));
-pts.push(new THREE.Vector3(lastP.x, lastP.y, lastP.z - 44));
-pts.push(new THREE.Vector3(lastP.x, lastP.y, lastP.z - 66));
+const straightSegments = Math.max(3, Math.ceil((soldOutCount * SOLD_OUT_STEP_LEN + 44) / 22));
+for (let s = 1; s <= straightSegments; s++) {
+  pts.push(new THREE.Vector3(lastP.x, lastP.y, lastP.z - s * 22));
+}
 
 const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.5);
 const LEN = curve.getLength();
 const ENTRY = 12 / LEN;
+const END_WALL_U = 1 - (6 / LEN);
 const HW = 4.7, HH = 3.4;
 const WORLD_UP = new THREE.Vector3(0, 1, 0);
+$('scroll').style.height = `${Math.max(1900, Math.round(LEN * 4.5))}svh`;
 
 function frameAt(u) {
   u = THREE.MathUtils.clamp(u, 0, 1);
@@ -110,7 +118,7 @@ const lineMat = new THREE.LineBasicMaterial({ color: LINE_COLOR, transparent: tr
   const seg = [], STEP = 1.65 / LEN, ACROSS_W = 6, ACROSS_H = 4;
   const corner = (f, a, b) => f.p.clone().addScaledVector(f.r, a).addScaledVector(f.up, b);
   const rings = [];
-  for (let u = ENTRY; u <= 0.985; u += STEP) rings.push(frameAt(u));
+  for (let u = ENTRY; u <= END_WALL_U; u += STEP) rings.push(frameAt(u));
   const rails = [];
   for (let k = 0; k <= ACROSS_W; k++) { const a = -HW + (2 * HW) * k / ACROSS_W; rails.push([a, -HH], [a, HH]); }
   for (let k = 1; k < ACROSS_H; k++) { const b = -HH + (2 * HH) * k / ACROSS_H; rails.push([-HW, b], [HW, b]); }
@@ -133,10 +141,35 @@ const lineMat = new THREE.LineBasicMaterial({ color: LINE_COLOR, transparent: tr
 }
 
 const texLoader = new THREE.TextureLoader();
-function loadTex(url) {
-  const t = texLoader.load(url, undefined, undefined, () => {
-    if (url === PIECES[0]?.cutoutImg || (!PIECES.length && url === COLLECTIONS[0]?.frameImg)) window.enicoBoot.fail();
-  });
+function fitPanelTextureAspect(pieceIdx, tex) {
+  const piece = PIECES[pieceIdx];
+  const img = tex?.image;
+  if (!piece || piece.hasCutout || !img || !img.naturalWidth || !img.naturalHeight) return;
+  const realAspect = THREE.MathUtils.clamp(img.naturalWidth / img.naturalHeight, 0.55, 1.65);
+  for (const panel of panels) {
+    if (panel.isCollection || panel.i !== pieceIdx) continue;
+    const oldH = panel.h;
+    const newH = panel.w / realAspect;
+    if (Math.abs(newH - oldH) < 0.02) continue;
+    const oldGeo = panel.mesh.geometry;
+    panel.mesh.geometry = createGarmentGeometry(panel.w, newH, pieceIdx + 1);
+    oldGeo.dispose();
+    panel.mesh.position.addScaledVector(panel.y, (oldH - newH) * 0.5);
+    panel.h = newH;
+    if (panel.badge && panel.badgeH) {
+      panel.badge.position.y = -newH * 0.5 - panel.badgeH * 0.72;
+    }
+  }
+}
+function loadTex(url, pieceIdx = -1) {
+  const t = texLoader.load(
+    url,
+    loaded => { if (pieceIdx >= 0) fitPanelTextureAspect(pieceIdx, loaded); },
+    undefined,
+    () => {
+      if (url === PIECES[0]?.cutoutImg || (!PIECES.length && url === COLLECTIONS[0]?.frameImg)) window.enicoBoot.fail();
+    }
+  );
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
   return t;
@@ -157,33 +190,29 @@ function createGarmentGeometry(w, h, seed = 1) {
 
 const panels = [];
 const GARMENT_ATTACHMENTS = PIECES.map(p => p.attachment);
-const pieceTextures = PIECES.map(p => loadTex(p.cutoutImg));
+const pieceTextures = PIECES.map((p, idx) => loadTex(p.cutoutImg, idx));
 const colTextures = COLLECTIONS.map(c => loadTex(c.frameImg));
 
-const END_ALCOVE_U = 0.968;
-const SOLD_OUT_END_U = 0.940;
-const firstSoldOutIdx = PIECES.findIndex(p => p.isSoldOut);
-const inStockCount = firstSoldOutIdx === -1 ? PIECES.length : firstSoldOutIdx;
-const soldOutCount = PIECES.length - inStockCount;
-const desiredSoldStep = 6.2 / LEN;
-const maxSoldSpan = soldOutCount > 0 ? Math.min(0.42, Math.max(0.085, (soldOutCount / Math.max(1, PIECES.length)) * 0.72)) : 0;
-const soldOutSpan = soldOutCount > 1 ? Math.min(desiredSoldStep * (soldOutCount - 1), maxSoldSpan) : 0;
+const END_ALCOVE_U = 1 - (14 / LEN);
+const SOLD_OUT_END_U = END_ALCOVE_U - (14 / LEN);
+const soldOutSpan = soldOutCount > 1 ? ((soldOutCount - 1) * SOLD_OUT_STEP_LEN) / LEN : 0;
 const soldOutStartU = SOLD_OUT_END_U - soldOutSpan;
-const soldOutGap = Math.min(0.036, Math.max(0.018, 12 / LEN));
+const soldOutGap = 20 / LEN;
+const inStockStartU = ENTRY + (10 / LEN);
 const inStockEndU = soldOutCount > 0 && inStockCount > 0
-  ? Math.max(ENTRY + 0.08, soldOutStartU - soldOutGap)
-  : 0.905;
+  ? Math.max(inStockStartU + (30 / LEN), soldOutStartU - soldOutGap)
+  : END_ALCOVE_U - (26 / LEN);
 
 const itemU = ALL_ITEMS.map((item, idx) => {
   if (item.isCollection) return END_ALCOVE_U;
   if (soldOutCount === 0) {
-    return ENTRY + 0.022 + (idx + 0.35) * ((0.905 - ENTRY - 0.022) / PIECES.length);
+    return inStockStartU + (idx + 0.35) * ((inStockEndU - inStockStartU) / PIECES.length);
   }
   if (inStockCount === 0) {
-    return ENTRY + 0.022 + (idx + 0.35) * ((SOLD_OUT_END_U - ENTRY - 0.022) / PIECES.length);
+    return soldOutCount === 1 ? SOLD_OUT_END_U : soldOutStartU + (idx / (soldOutCount - 1)) * soldOutSpan;
   }
   if (idx < inStockCount) {
-    return ENTRY + 0.022 + (idx + 0.35) * ((inStockEndU - ENTRY - 0.022) / inStockCount);
+    return inStockStartU + (idx + 0.35) * ((inStockEndU - inStockStartU) / inStockCount);
   }
   if (soldOutCount === 1) return SOLD_OUT_END_U;
   return soldOutStartU + ((idx - inStockCount) / (soldOutCount - 1)) * soldOutSpan;
@@ -328,15 +357,15 @@ function hangGarment(i, u, w, h, along, yaw, topY, echo = false, isSoldOut = fal
   mesh.position.copy(pos);
   mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, n));
   mesh.userData.globalIdx = i;
-  let badgeMat = null;
+  let badge = null, badgeMat = null, badgeH = 0;
   if (isSoldOut && !echo) {
     const badgeW = Math.min(1.02, Math.max(0.76, w * 0.48));
-    const badgeH = badgeW * (72 / 256);
+    badgeH = badgeW * (72 / 256);
     badgeMat = new THREE.MeshBasicMaterial({
       map: getSoldOutBadgeTexture(), transparent: true, opacity: 0,
       fog: true, side: THREE.DoubleSide, forceSinglePass: true,
     });
-    const badge = new THREE.Mesh(new THREE.PlaneGeometry(badgeW, badgeH), badgeMat);
+    badge = new THREE.Mesh(new THREE.PlaneGeometry(badgeW, badgeH), badgeMat);
     badge.position.set(0, -h * 0.5 - badgeH * 0.72, 0.04);
     mesh.add(badge);
   }
@@ -344,7 +373,7 @@ function hangGarment(i, u, w, h, along, yaw, topY, echo = false, isSoldOut = fal
   const suspension = addSuspension(mesh, f, w, h, i, echo);
   panels.push({
     mesh, i, n, x, y, w, h, echo, u, mount: 'wire',
-    suspension, isCollection: false, isSoldOut, badgeMat,
+    suspension, isCollection: false, isSoldOut, badge, badgeMat, badgeH,
   });
 }
 
@@ -533,6 +562,7 @@ function restoreFocus(element) {
 }
 
 const ticks = $('ticks');
+ticks.classList.toggle('dense', ALL_ITEMS.length > 30);
 let active = -1;
 
 ALL_ITEMS.forEach((item, idx) => {
@@ -569,8 +599,10 @@ function setActive(i) {
   if (!first) animateUI(titleEl, [{ opacity: 0.45, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }]);
 }
 
-const AHEAD = 0.026;
-const U0 = 0.004;
+const AHEAD = 10.9 / LEN;
+const LOOK_AHEAD = 5.8 / LEN;
+const PASS_THRESHOLD = 2.1 / LEN;
+const U0 = Math.min(0.004, 1.7 / LEN);
 const U1 = END_ALCOVE_U - (2.8 / LEN);
 let prog = 0, progTarget = 0;
 const maxScroll = () => Math.max(1, $('scroll').offsetHeight - innerHeight);
@@ -730,7 +762,9 @@ function fillDetail(idx) {
   $('dCat').textContent = item.catEn;
   $('dTitle').textContent = item.title;
   $('dSub').textContent = item.sub || '';
-  $('dPrice').textContent = item.isSoldOut ? `${item.priceText} · SOLD OUT` : item.priceText;
+  $('dPrice').textContent = item.isSoldOut
+    ? (item.price > 0 ? `${item.priceText} · SOLD OUT` : 'SOLD OUT · ARCHIVE')
+    : item.priceText;
   $('dPrice').classList.toggle('sold-out', Boolean(item.isSoldOut));
   $('dAddCartBtn').disabled = Boolean(item.isSoldOut);
 
@@ -972,8 +1006,8 @@ function frame(now) {
 
   if (!pageLock) prog += (progTarget - prog) * (reduceMotion ? 1 : 1 - Math.exp(-dt * (isMobile() ? 14 : 10)));
   mouse.lerp(mouseTarget, reduceMotion ? 1 : 1 - Math.exp(-dt * 7));
-  const u = U0 + (U1 - U0) * prog - (1 - ease(intro)) * 0.01;
-  const f = frameAt(u), fa = frameAt(Math.min(1, u + 0.014));
+  const u = U0 + (U1 - U0) * prog - (1 - ease(intro)) * (4.2 / LEN);
+  const f = frameAt(u), fa = frameAt(Math.min(1, u + LOOK_AHEAD));
   const par = (reduceMotion || isMobile()) ? 0 : 1;
 
   sPos.copy(f.p);
@@ -1000,7 +1034,7 @@ function frame(now) {
   let best = 0, bd = Infinity;
   itemU.forEach((pu, i) => {
     const d = pu - u;
-    const score = d < -0.005 ? Infinity : d;
+    const score = d < -PASS_THRESHOLD ? Infinity : d;
     if (score < bd) { bd = score; best = i; }
   });
   if (bd === Infinity) best = Math.min(PIECES.length, ALL_ITEMS.length - 1);

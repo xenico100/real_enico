@@ -91,6 +91,19 @@ test('explicit current stock overrides historical title flags, while sold-out fl
   assert.equal(products.find((item) => item.id === 'sold').isSoldOut, true);
 });
 
+test('published sold-out archive collections with zero price remain visible while arbitrary zero-price rows stay hidden', () => {
+  const rows = [
+    product('available'),
+    product('berserk', { title: 'BERSERK Jacket', price: 0 }),
+    product('akira', { title: 'Akira Jacket', price: 0 }),
+    product('unknown-zero', { title: 'Unapproved Zero Garment', price: 0, raw: { stock: 0 } }),
+  ];
+  const { products } = buildPublicStorefrontCatalog(rows, []);
+  assert.deepEqual(products.map((item) => item.id), ['available', 'akira', 'berserk']);
+  assert.equal(products.find((item) => item.id === 'berserk').isSoldOut, true);
+  assert.equal(products.find((item) => item.id === 'akira').isSoldOut, true);
+});
+
 test('drafts, arbitrary archived rows, tests and zero or invalid prices never become public', () => {
   const rows = [product('allowed'), product('draft', { is_published: false }),
     product('archived', { is_published: false, raw: { sold_out: true } }),

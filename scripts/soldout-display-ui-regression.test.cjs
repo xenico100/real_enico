@@ -210,6 +210,14 @@ test('parent-owned checkout is enabled only for available products', () => {
   assert.ok(blocked.every(button => button.disabled));
 });
 
+test('sold-out archive detail with zero price displays ARCHIVE instead of ₩0 and keeps purchase disabled', () => {
+  const markup = renderDetail({ ...jacket, name: 'BERSERK Jacket', price: 0, isSoldOut: true });
+  assert.match(markup, /ARCHIVE/);
+  assert.match(markup, /SOLD OUT/);
+  assert.doesNotMatch(markup, />₩0<|>0원</);
+  assert.equal(findButton(markup, button => button.text === '품절', 'archive cart').disabled, true);
+});
+
 test('the detail labels a product Smartstore link separately from the store-home fallback', () => {
   const productLink = renderDetail({ ...kitty, smartstoreUrl: 'https://smartstore.naver.com/xenicolack/products/1234567890' });
   assert.equal(findButton(productLink, button => button.text.includes('네이버에서구매'), 'product Smartstore link').disabled, false);

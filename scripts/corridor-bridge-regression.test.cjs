@@ -60,6 +60,17 @@ test('asset geometry follows the product ID while sold-out products are lined up
   assert.match(first[2].cutoutImg, /garment_12.webp$/);
 });
 
+test('sold-out archive collections with zero price line up at the end as non-purchasable archive pieces', () => {
+  const active = makeProduct({ id: '0bd32ac1-282a-4d1f-bc96-e448e5147975', name: 'CAMERA SHIRT', isSoldOut: false, price: 170000 });
+  const berserk = makeProduct({ id: 'eade6ef2-0a1c-4a68-ae97-e5ec44a8fa00', name: 'BERSERK Jacket', category: '아우터', isSoldOut: true, price: 0 });
+  const doll = makeProduct({ id: '094e4661-e7e5-4609-8c84-291c35c245d7', name: 'Check Kitty', category: '인형', isSoldOut: true, price: 28000 });
+  const pieces = buildCorridorCatalog([doll, berserk, active], []).pieces;
+  assert.deepEqual(pieces.map(piece => piece.id), [active.id, berserk.id, doll.id]);
+  assert.equal(pieces[1].priceText, 'ARCHIVE');
+  assert.equal(pieces[1].isSoldOut, true);
+  assert.equal(isPurchasableProduct(berserk), false);
+});
+
 test('new actual products use their own image; hidden payment fixtures never enter the scene', () => {
   const result = buildCorridorCatalog([makeProduct(), makeProduct({ id: 'manual-nicepay-test-10krw' })], []);
   assert.equal(result.pieces.length, 1);

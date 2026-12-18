@@ -53,7 +53,11 @@ export function isPurchasableProduct(product: Product | undefined): product is P
 }
 
 export function visibleCorridorProducts(products: Product[]) {
-  return products.filter(product => product.id !== NICEPAY_TEST_PRODUCT_ID && Number.isSafeInteger(product.price) && product.price > 0);
+  return products.filter(product =>
+    product.id !== NICEPAY_TEST_PRODUCT_ID &&
+    Number.isSafeInteger(product.price) &&
+    (product.price > 0 || (Boolean(product.isSoldOut) && product.price === 0))
+  );
 }
 
 function splitName(name: string) {
@@ -61,18 +65,30 @@ function splitName(name: string) {
   return match ? { title: match[1].trim(), sub: match[2].trim() } : { title: name, sub: '' };
 }
 
+function compareCorridorProducts(a: Product, b: Product) {
+  const soldOutDiff = Number(Boolean(a.isSoldOut)) - Number(Boolean(b.isSoldOut));
+  if (soldOutDiff !== 0) return soldOutDiff;
+  if (a.isSoldOut && b.isSoldOut) {
+    const dollDiff = Number(a.category === '인형') - Number(b.category === '인형');
+    if (dollDiff !== 0) return dollDiff;
+    const orderDiff = (productOrder.get(a.id) ?? 1000) - (productOrder.get(b.id) ?? 1000);
+    if (orderDiff !== 0) return orderDiff;
+    const createdDiff = new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+    if (createdDiff !== 0) return createdDiff;
+    return a.name.localeCompare(b.name, 'ko') || a.id.localeCompare(b.id);
+  }
+  return (productOrder.get(a.id) ?? 1000) - (productOrder.get(b.id) ?? 1000) || a.id.localeCompare(b.id);
+}
+
 export function buildCorridorCatalog(products: Product[], collections: Collection[]) {
   return {
-    pieces: visibleCorridorProducts(products).sort((a, b) =>
-      Number(Boolean(a.isSoldOut)) - Number(Boolean(b.isSoldOut)) ||
-      (productOrder.get(a.id) ?? 1000) - (productOrder.get(b.id) ?? 1000) ||
-      a.id.localeCompare(b.id)
-    ).map((product, index) => {
+    pieces: visibleCorridorProducts(products).sort(compareCorridorProducts).map((product, index) => {
       const asset = productAssets[product.id];
       return {
         id: product.id, kind: 'product', num: index + 1, ...splitName(product.name),
         fullName: product.name, cat: product.category, catEn: categoryLabels[product.category] || product.category,
-        price: product.price, priceText: product.price > 0 ? `${product.price.toLocaleString('ko-KR')}원` : '가격 문의',
+        price: product.price,
+        priceText: product.price > 0 ? `${product.price.toLocaleString('ko-KR')}원` : product.isSoldOut ? 'ARCHIVE' : '가격 문의',
         isSoldOut: Boolean(product.isSoldOut), hasCutout: Boolean(asset), cutoutImg: asset?.cutoutImg || product.image,
         attachment: asset?.attachment || defaultAttachment, mountStyle: asset?.mountStyle || 'clip',
         gallery: product.images.length ? product.images : [product.image],

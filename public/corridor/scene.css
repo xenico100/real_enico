@@ -198,6 +198,18 @@
     position: absolute; right: 36px; top: 62%; transform: translateY(-50%);
     display: grid; gap: 6px; justify-items: end;
   }
+  .ticks.dense {
+    gap: 3px;
+    top: auto;
+    bottom: 36px;
+    transform: none;
+    max-height: calc(100vh - 380px);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .ticks.dense::-webkit-scrollbar { display: none; }
+  .ticks.dense .tick { height: 5px; }
+  .ticks.dense .tick.sold-out-start { margin-top: 6px; }
   .tick {
     display: flex; align-items: center; justify-content: flex-end;
     gap: 8px; height: 8px; padding: 0; border: 0; background: none;

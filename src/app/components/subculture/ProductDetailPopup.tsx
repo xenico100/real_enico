@@ -260,7 +260,7 @@ function ProductDetailContent({ product, onClose, initialImageIndex = 0, onAddTo
             <p className={styles.eyebrow}>{product.category}</p>
             <h3 className={styles.productName}>{product.name}</h3>
             <div className={styles.priceRow}>
-              <p className={styles.price}>₩{product.price.toLocaleString('ko-KR')}</p>
+              <p className={styles.price}>{product.price > 0 ? `₩${product.price.toLocaleString('ko-KR')}` : 'ARCHIVE'}</p>
               {isSoldOut && <span className={styles.soldOut}>SOLD OUT</span>}
             </div>
             <p className={styles.description}>{product.description}</p>
