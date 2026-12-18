@@ -398,6 +398,614 @@
         ]
       },
       "mountStyle": "ring"
+    },
+    "84fd2487-25d0-4c35-bc0c-b13894332316": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_01_eco_bag.webp",
+      "attachment": {
+        "aspect": 1.017833,
+        "center": [
+          0.387466,
+          0.015089
+        ],
+        "left": [
+          0.339623,
+          0.242798
+        ],
+        "right": [
+          0.663073,
+          0.196159
+        ]
+      },
+      "mountStyle": "ring"
+    },
+    "d2ce78ae-1cd1-4288-8b66-cf05ca998f30": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_02_enico_veck_1st_linen_jacket.webp",
+      "attachment": {
+        "aspect": 1.22871,
+        "center": [
+          0.468558,
+          0.01
+        ],
+        "left": [
+          0.336634,
+          0.043796
+        ],
+        "right": [
+          0.661386,
+          0.051095
+        ]
+      },
+      "mountStyle": "clip"
+    },
+    "6435621b-741f-4944-b7cc-83f5e1870884": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_03_enico_mix_pants.webp",
+      "attachment": {
+        "aspect": 0.770398,
+        "center": [
+          0.368227,
+          0.014231
+        ],
+        "left": [
+          0.337438,
+          0.014231
+        ],
+        "right": [
+          0.658867,
+          0.199241
+        ]
+      },
+      "mountStyle": "clip"
+    },
+    "c52d9050-ba49-4e54-af9a-e258f3b1d913": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_04_berserk_pants.webp",
+      "attachment": {
+        "aspect": 1.18925,
+        "center": [
+          0.589925,
+          0.017917
+        ],
+        "left": [
+          0.305085,
+          0.043673
+        ],
+        "right": [
+          0.730697,
+          0.026876
+        ]
+      },
+      "mountStyle": "clip"
+    },
+    "052fba90-a88f-4fe8-a64d-e2dfe3aa1d36": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_05_flannel_double_label_shirt.webp",
+      "attachment": {
+        "aspect": 0.843173,
+        "center": [
+          0.473195,
+          0.015683
+        ],
+        "left": [
+          0.340263,
+          0.058118
+        ],
+        "right": [
+          0.660284,
+          0.091328
+        ]
+      },
+      "mountStyle": "existing"
+    },
+    "457c06ed-7765-4159-b335-78727acc31fd": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_06_blue_flower_shoulder_bag.webp",
+      "attachment": {
+        "aspect": 1.218962,
+        "center": [
+          0.520062,
+          0.019187
+        ],
+        "left": [
+          0.324537,
+          0.075621
+        ],
+        "right": [
+          0.730556,
+          0.069977
+        ]
+      },
+      "mountStyle": "ring"
+    },
+    "95742272-9c83-4ead-8eaf-8b8ef2627268": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_07_eva_jacekt.webp",
+      "attachment": {
+        "aspect": 0.829091,
+        "center": [
+          0.488487,
+          0.015455
+        ],
+        "left": [
+          0.341009,
+          0.074545
+        ],
+        "right": [
+          0.658991,
+          0.077273
+        ]
+      },
+      "mountStyle": "clip"
+    },
+    "b13a927a-b542-43ca-83c2-f2484f8514d3": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_08_akira_jacket.webp",
+      "attachment": {
+        "aspect": 0.911416,
+        "center": [
+          0.438377,
+          0.015525
+        ],
+        "left": [
+          0.339178,
+          0.063927
+        ],
+        "right": [
+          0.65982,
+          0.103196
+        ]
+      },
+      "mountStyle": "clip"
+    },
+    "7b222ffd-2aab-4a5d-b857-5d48c75112f9": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_09_7b222ffd.webp",
+      "attachment": {
+        "aspect": 0.666364,
+        "center": [
+          0.641201,
+          0.058182
+        ],
+        "left": [
+          0.268759,
+          0.103636
+        ],
+        "right": [
+          0.710095,
+          0.01
+        ]
+      },
+      "mountStyle": "ring"
+    },
+    "0028074c-6dd9-4dca-992a-1449b53ed312": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_10_mononoke_jacket.webp",
+      "attachment": {
+        "aspect": 0.49,
+        "center": [
+          0.476226,
+          0.015455
+        ],
+        "left": [
+          0.33859,
+          0.024545
+        ],
+        "right": [
+          0.665121,
+          0.021818
+        ]
+      },
+      "mountStyle": "clip"
+    },
+    "8631fafd-81d2-4ed5-92f6-fbe6c1892a79": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_11_mononoke_pants.webp",
+      "attachment": {
+        "aspect": 1.531157,
+        "center": [
+          0.640019,
+          0.032641
+        ],
+        "left": [
+          0.338178,
+          0.02819
+        ],
+        "right": [
+          0.663275,
+          0.02819
+        ]
+      },
+      "mountStyle": "clip"
+    },
+    "5e93fcf2-8539-422d-b640-72242abdbace": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_12_mononoke_bolero.webp",
+      "attachment": {
+        "aspect": 1.490323,
+        "center": [
+          0.551948,
+          0.022581
+        ],
+        "left": [
+          0.340368,
+          0.085484
+        ],
+        "right": [
+          0.659091,
+          0.074194
+        ]
+      },
+      "mountStyle": "ring"
+    },
+    "b2a013c8-39e2-4d4c-a940-69b08bdb1a58": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_13_b2a013c8.webp",
+      "attachment": {
+        "aspect": 0.95923,
+        "center": [
+          0.380165,
+          0.014723
+        ],
+        "left": [
+          0.338253,
+          0.01812
+        ],
+        "right": [
+          0.665289,
+          0.069083
+        ]
+      },
+      "mountStyle": "ring"
+    },
+    "fc7741e9-3c24-4ea7-8f1c-68a8971a4d25": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_14_enico_mix_shirts.webp",
+      "attachment": {
+        "aspect": 0.919373,
+        "center": [
+          0.630938,
+          0.017917
+        ],
+        "left": [
+          0.338002,
+          0.053751
+        ],
+        "right": [
+          0.668088,
+          0.014558
+        ]
+      },
+      "mountStyle": "clip"
+    },
+    "cd04b989-5d47-4026-942e-84be2b50b6f5": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_15_enico_veck_2025_denim_jacket.webp",
+      "attachment": {
+        "aspect": 0.624545,
+        "center": [
+          0.516739,
+          0.015455
+        ],
+        "left": [
+          0.340611,
+          0.100909
+        ],
+        "right": [
+          0.660116,
+          0.100909
+        ]
+      },
+      "mountStyle": "clip"
+    },
+    "2ee2abf5-afef-476c-94a9-c013612a4e81": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_16_enico_veck_s_denim_hood_jacket.webp",
+      "attachment": {
+        "aspect": 1.115619,
+        "center": [
+          0.366818,
+          0.01
+        ],
+        "left": [
+          0.34,
+          0.028398
+        ],
+        "right": [
+          0.66,
+          0.015213
+        ]
+      },
+      "mountStyle": "clip"
+    },
+    "11874866-bffa-41b3-bbe3-37dc5d84bd19": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_17_enico_damm_denim_jacket.webp",
+      "attachment": {
+        "aspect": 1.00091,
+        "center": [
+          0.506364,
+          0.015469
+        ],
+        "left": [
+          0.337727,
+          0.068244
+        ],
+        "right": [
+          0.660455,
+          0.058235
+        ]
+      },
+      "mountStyle": "clip"
+    },
+    "532cfe21-7470-4872-8d61-208863b9bad7": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_18_bomb_devil_dress_choker.webp",
+      "attachment": {
+        "aspect": 0.422263,
+        "center": [
+          0.471678,
+          0.015639
+        ],
+        "left": [
+          0.342048,
+          0.074517
+        ],
+        "right": [
+          0.67756,
+          0.091076
+        ]
+      },
+      "mountStyle": "clip"
+    },
+    "58ce0449-a6ef-4f06-a592-7755eb914b55": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_19_ben_s_shirts.webp",
+      "attachment": {
+        "aspect": 0.594545,
+        "center": [
+          0.490061,
+          0.014545
+        ],
+        "left": [
+          0.340979,
+          0.047273
+        ],
+        "right": [
+          0.659786,
+          0.054545
+        ]
+      },
+      "mountStyle": "clip"
+    },
+    "f7f76437-77d2-47f5-b7db-b5cabe083717": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_20_ben_s_cago_pants.webp",
+      "attachment": {
+        "aspect": 1.245943,
+        "center": [
+          0.368236,
+          0.026217
+        ],
+        "left": [
+          0.340681,
+          0.034956
+        ],
+        "right": [
+          0.721443,
+          0.038702
+        ]
+      },
+      "mountStyle": "clip"
+    },
+    "5a4c13c0-2d3b-4571-84ef-74a688f2fdf5": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_21_infinity_castle_shorts.webp",
+      "attachment": {
+        "aspect": 0.711818,
+        "center": [
+          0.639208,
+          0.025455
+        ],
+        "left": [
+          0.270115,
+          0.030909
+        ],
+        "right": [
+          0.708174,
+          0.014545
+        ]
+      },
+      "mountStyle": "clip"
+    },
+    "e4c291db-9d9b-4994-9c81-871326c700af": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_22_infinity_castle_crop_shirts.webp",
+      "attachment": {
+        "aspect": 0.591818,
+        "center": [
+          0.610599,
+          0.015455
+        ],
+        "left": [
+          0.341014,
+          0.023636
+        ],
+        "right": [
+          0.658986,
+          0.043636
+        ]
+      },
+      "mountStyle": "clip"
+    },
+    "de58419e-13ad-4755-92fb-b8d8daa176d2": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_23_infinity_castle_kimono.webp",
+      "attachment": {
+        "aspect": 0.728182,
+        "center": [
+          0.55618,
+          0.015455
+        ],
+        "left": [
+          0.334582,
+          0.026364
+        ],
+        "right": [
+          0.693161,
+          0.033636
+        ]
+      },
+      "mountStyle": "clip"
+    },
+    "eade6ef2-0a1c-4a68-ae97-e5ec44a8fa00": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_24_berserk_jacket.webp",
+      "attachment": {
+        "aspect": 0.652727,
+        "center": [
+          0.483983,
+          0.014545
+        ],
+        "left": [
+          0.340529,
+          0.048182
+        ],
+        "right": [
+          0.660167,
+          0.067273
+        ]
+      },
+      "mountStyle": "clip"
+    },
+    "d0018ac9-3867-48ad-8304-4384a299665f": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_25_check_shark.webp",
+      "attachment": {
+        "aspect": 1.167197,
+        "center": [
+          0.590041,
+          0.019108
+        ],
+        "left": [
+          0.341064,
+          0.280255
+        ],
+        "right": [
+          0.71487,
+          0.273885
+        ]
+      },
+      "mountStyle": "ring"
+    },
+    "169f12bc-2c1c-456e-89cd-48a1b08e47bc": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_26_desert_bat.webp",
+      "attachment": {
+        "aspect": 0.604839,
+        "center": [
+          0.636667,
+          0.159274
+        ],
+        "left": [
+          0.336667,
+          0.016129
+        ],
+        "right": [
+          0.676667,
+          0.014113
+        ]
+      },
+      "mountStyle": "ring"
+    },
+    "545bc4c2-8a30-45e7-9bdd-b3971f6bae5e": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_27_desert_dee.webp",
+      "attachment": {
+        "aspect": 0.657143,
+        "center": [
+          0.37291,
+          0.015385
+        ],
+        "left": [
+          0.341137,
+          0.032967
+        ],
+        "right": [
+          0.695652,
+          0.210989
+        ]
+      },
+      "mountStyle": "ring"
+    },
+    "0624c427-caba-487b-9084-965fe2269c6b": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_28_desert_angry_shark.webp",
+      "attachment": {
+        "aspect": 1.563786,
+        "center": [
+          0.486842,
+          0.024691
+        ],
+        "left": [
+          0.340789,
+          0.45
+        ],
+        "right": [
+          0.657895,
+          0.246914
+        ]
+      },
+      "mountStyle": "ring"
+    },
+    "b98610b5-d4fa-44eb-9507-c748a9e8eb57": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_29_2face_shark.webp",
+      "attachment": {
+        "aspect": 1.878378,
+        "center": [
+          0.613909,
+          0.027027
+        ],
+        "left": [
+          0.268585,
+          0.355856
+        ],
+        "right": [
+          0.659472,
+          0.072072
+        ]
+      },
+      "mountStyle": "ring"
+    },
+    "6d5a07db-aa45-4189-9c60-ae64b2591e53": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_30_night_face.webp",
+      "attachment": {
+        "aspect": 0.732727,
+        "center": [
+          0.360422,
+          0.115455
+        ],
+        "left": [
+          0.269851,
+          0.084545
+        ],
+        "right": [
+          0.730769,
+          0.070909
+        ]
+      },
+      "mountStyle": "ring"
+    },
+    "4430e051-db13-480e-8d51-4cbb91c6d459": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_31_night_dee.webp",
+      "attachment": {
+        "aspect": 0.652727,
+        "center": [
+          0.640669,
+          0.144545
+        ],
+        "left": [
+          0.269499,
+          0.15
+        ],
+        "right": [
+          0.730501,
+          0.069091
+        ]
+      },
+      "mountStyle": "ring"
+    },
+    "becebdf9-285f-4964-8d0d-7c1f74d82c83": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_arc_32_enico_dee.webp",
+      "attachment": {
+        "aspect": 0.541818,
+        "center": [
+          0.386745,
+          0.160909
+        ],
+        "left": [
+          0.340604,
+          0.179091
+        ],
+        "right": [
+          0.66443,
+          0.184545
+        ]
+      },
+      "mountStyle": "ring"
     }
   },
   "collections": {
