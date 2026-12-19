@@ -135,6 +135,20 @@ function buttons(markup) {
   }));
 }
 
+function links(markup) {
+  return Array.from(markup.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g), match => ({
+    attributes: match[1],
+    href: (match[1].match(/\bhref="([^"]*)"/) || [])[1] || '',
+    text: match[2].replace(/<[^>]*>/g, '').replace(/\s+/g, ''),
+  }));
+}
+
+function findLink(markup, predicate, label) {
+  const matches = links(markup).filter(predicate);
+  assert.equal(matches.length, 1, `Expected exactly one ${label} link`);
+  return matches[0];
+}
+
 function findButton(markup, predicate, label) {
   const matches = buttons(markup).filter(predicate);
   assert.equal(matches.length, 1, `Expected exactly one ${label} button`);
@@ -185,19 +199,22 @@ test('the sold jacket detail remains viewable while both purchase buttons are di
   assert.doesNotMatch(markup, />₩0<|>0원</);
   assert.doesNotMatch(markup, new RegExp(JACKET_ID));
   assert.equal(findButton(markup, button => button.text === '품절', 'jacket cart').disabled, true);
-  const naver = findButton(markup, button => /네이버에서구매|스마트스토어방문/.test(button.text), 'jacket Naver purchase');
+  const naver = findButton(markup, button => /구매하기|스마트스토어/.test(button.text), 'jacket Naver purchase');
   assert.equal(naver.disabled, true);
+  assert.equal(links(markup).filter(link => link.href.includes('smartstore.naver.com')).length, 0);
 });
 
-test('Night Kitty detail keeps its original price and both purchase buttons enabled', () => {
+test('Night Kitty detail keeps its original price and links directly to its active Smartstore product', () => {
   const markup = renderDetail(kitty);
   assert.match(markup, /role="dialog"/);
   assert.match(markup, /Night Kitty/);
   assert.match(markup, /₩28,000/);
   assert.doesNotMatch(markup, /SOLD OUT/);
   assert.equal(findButton(markup, button => button.text === '장바구니담기', 'Night Kitty cart').disabled, false);
-  const naver = findButton(markup, button => /네이버에서구매|스마트스토어방문/.test(button.text), 'Night Kitty Naver purchase');
-  assert.equal(naver.disabled, false);
+  const naver = findLink(markup, link => link.text === '구매하기', 'Night Kitty Naver purchase');
+  assert.equal(naver.href, 'https://smartstore.naver.com/xenicolack/products/13774716887');
+  assert.match(naver.attributes, /target="_blank"/);
+  assert.match(naver.attributes, /rel="noopener noreferrer"/);
 });
 
 test('parent-owned checkout is enabled only for available products', () => {
@@ -218,9 +235,45 @@ test('sold-out archive detail with zero price displays ARCHIVE instead of ₩0 a
   assert.equal(findButton(markup, button => button.text === '품절', 'archive cart').disabled, true);
 });
 
-test('the detail labels a product Smartstore link separately from the store-home fallback', () => {
+test('the detail renders a real anchor link for product Smartstore URLs and falls back to the store home', () => {
   const productLink = renderDetail({ ...kitty, smartstoreUrl: 'https://smartstore.naver.com/xenicolack/products/1234567890' });
-  assert.equal(findButton(productLink, button => button.text.includes('네이버에서구매'), 'product Smartstore link').disabled, false);
+  const direct = findLink(productLink, link => link.text === '구매하기', 'product Smartstore');
+  assert.equal(direct.href, 'https://smartstore.naver.com/xenicolack/products/1234567890');
   const storeHome = renderDetail({ ...kitty, smartstoreUrl: undefined });
-  assert.equal(findButton(storeHome, button => button.text.includes('스마트스토어방문'), 'store-home link').disabled, false);
+  const fallback = findLink(storeHome, link => link.text === '스마트스토어', 'store-home');
+  assert.equal(fallback.href, 'https://smartstore.naver.com/xenicolack');
+});
+
+test('all active Cinema and Re: catalog items resolve to their exact Smartstore product URLs', () => {
+  const expected = [
+    ['CORDUROY FISHTAIL COOKIE 코듀로이 피쉬테일 쿠키 Post-credits 자켓', 'https://smartstore.naver.com/xenicolack/products/13963755850'],
+    ['DEEP BLACK EP. 02 JACKET 딥블랙 자켓', 'https://smartstore.naver.com/xenicolack/products/13894012008'],
+    ['BLUEPRINT DENIM JACKET 오가닉 생지 데님 자켓', 'https://smartstore.naver.com/xenicolack/products/13774850889'],
+    ['BLUEPRINT DENIM PANTS 오가닉 생지 데님 팬츠', 'https://smartstore.naver.com/xenicolack/products/13774847639'],
+    ['CAMERA SHIRT 오가닉 트윌 셔츠', 'https://smartstore.naver.com/xenicolack/products/13774779024'],
+    ['FILM PANTS 블랙 스트레치 데님 & 헤링본 체크 팬츠', 'https://smartstore.naver.com/xenicolack/products/13774773768'],
+    ['Re: SEGIMAL DUFFEL BAG', 'https://smartstore.naver.com/xenicolack/products/13508428414'],
+    ['Re: SEGIMAL SHORTS', 'https://smartstore.naver.com/xenicolack/products/13508418285'],
+    ['Re: SEGIMAL JACKET', 'https://smartstore.naver.com/xenicolack/products/13508409018'],
+    ['Re: Chainsaw Coat', 'https://smartstore.naver.com/xenicolack/products/13349883091'],
+    ['Re: Femto jacket', 'https://smartstore.naver.com/xenicolack/products/13251322498'],
+    ['Re: Gantz pants', 'https://smartstore.naver.com/xenicolack/products/13251319869'],
+    ['Re: rem two-piece dress', 'https://smartstore.naver.com/xenicolack/products/13251314323'],
+    ['Night Kitty', 'https://smartstore.naver.com/xenicolack/products/13774716887'],
+    ['Check Kitty', 'https://smartstore.naver.com/xenicolack/products/13774734916'],
+    ['Where GA-O-RI', 'https://smartstore.naver.com/xenicolack/products/13774745521'],
+    ['가치아쿠타의 장갑', 'https://smartstore.naver.com/xenicolack/products/12750289181'],
+  ];
+  const mapped = buildProductCatalog(expected.map(([title], index) => ({
+    id: `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
+    title,
+    price: 100000,
+    images: ['https://images.example.com/item.jpg'],
+    is_published: true,
+  })));
+  for (const [title, url] of expected) {
+    const found = mapped.find(item => item.name === title);
+    assert.ok(found, `Expected catalog entry for ${title}`);
+    assert.equal(found.smartstoreUrl, url, `Expected Smartstore URL for ${title}`);
+  }
 });

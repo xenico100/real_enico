@@ -1,6 +1,7 @@
 const THREE = await import('./vendor/three.module.js').catch(error => { window.enicoBoot.fail(); throw error; });
 
 const CHANNEL = 'enico-corridor-v1';
+const SMARTSTORE_HOME_URL = 'https://smartstore.naver.com/xenicolack';
 let parentOverlayOpen = false;
 let bridgeState = { cartCount: 0, cartIds: [], myPageLabel: '마이페이지', overlayOpen: false };
 let resolveCatalog;
@@ -816,12 +817,18 @@ function fillDetail(idx) {
     checkoutBtn.hidden = false;
     checkoutBtn.textContent = '바로 구매';
     checkoutBtn.onclick = () => send('checkout', { id: item.id });
-    if (item.smartstoreUrl && /^https?:\/\//i.test(item.smartstoreUrl)) {
-      naverLink.href = item.smartstoreUrl;
-      naverLink.hidden = false;
-    } else {
-      naverLink.hidden = true;
-    }
+    const productStoreUrl = typeof item.smartstoreUrl === 'string' ? item.smartstoreUrl.trim() : '';
+    const hasProductStoreUrl = /^https?:\/\//i.test(productStoreUrl);
+    const naverLabel = $('dNaverLabel');
+    naverLink.href = hasProductStoreUrl ? productStoreUrl : SMARTSTORE_HOME_URL;
+    if (naverLabel) naverLabel.textContent = hasProductStoreUrl ? '구매하기' : '스마트스토어';
+    naverLink.setAttribute(
+      'aria-label',
+      hasProductStoreUrl
+        ? `${item.fullName || item.title} 네이버 구매하기 (새 창)`
+        : `${item.fullName || item.title} 네이버 스마트스토어 (새 창)`
+    );
+    naverLink.hidden = false;
     actionsWrap.classList.remove('single');
   }
 

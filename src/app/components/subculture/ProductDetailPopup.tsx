@@ -6,11 +6,10 @@ import { Box, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type TouchEventHandler } from 'react';
 import { getFashionCartItemKey, useFashionCart } from '@/app/context/FashionCartContext';
 import { shouldBypassImageOptimization } from '@/lib/images';
-import type { Product } from '@/lib/storefront/productCatalog';
+import { SMARTSTORE_HOME_URL, type Product } from '@/lib/storefront/productCatalog';
 import styles from './DetailPopup.module.css';
 
 const Viewer3D = dynamic(() => import('@/components/common/Viewer3D').then((module) => module.Viewer3D), { ssr: false });
-const SMARTSTORE_HOME_URL = 'https://smartstore.naver.com/xenicolack';
 
 interface ProductDetailPopupProps {
   product: Product;
@@ -271,12 +270,31 @@ function ProductDetailContent({ product, onClose, initialImageIndex = 0, onAddTo
               {onCheckout && <button type="button" className={styles.action + ' ' + styles.checkout} onClick={handleCheckout} disabled={isSoldOut || pending !== null}>
                 {isSoldOut ? '품절' : pending === 'checkout' ? '주문 준비 중…' : '바로 구매'}
               </button>}
-              <button type="button" className={styles.action} disabled={isSoldOut || pending !== null} onClick={() => {
-                if (!isSoldOut && !busyRef.current) window.open(smartstoreUrl, '_blank', 'noopener,noreferrer');
-              }}>
-                <span className={styles.naverIcon} aria-hidden="true">N</span>
-                {hasProductStoreUrl ? '네이버에서 구매' : '스마트스토어 방문'}
-              </button>
+              {isSoldOut ? (
+                <button type="button" className={`${styles.action} ${styles.naverBuy}`} disabled>
+                  <span className={styles.naverBadge} aria-hidden="true">
+                    <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <path d="M1.6 1.2h2.85l3.1 4.65V1.2H10.4v9.6H7.55l-3.1-4.65V10.8H1.6V1.2Z" fill="currentColor" />
+                    </svg>
+                  </span>
+                  <span>{hasProductStoreUrl ? '구매하기' : '스마트스토어'}</span>
+                </button>
+              ) : (
+                <a
+                  href={smartstoreUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${styles.action} ${styles.naverBuy}`}
+                  aria-label={hasProductStoreUrl ? `${product.name} 네이버 구매하기 (새 창)` : `${product.name} 네이버 스마트스토어 (새 창)`}
+                >
+                  <span className={styles.naverBadge} aria-hidden="true">
+                    <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <path d="M1.6 1.2h2.85l3.1 4.65V1.2H10.4v9.6H7.55l-3.1-4.65V10.8H1.6V1.2Z" fill="currentColor" />
+                    </svg>
+                  </span>
+                  <span>{hasProductStoreUrl ? '구매하기' : '스마트스토어'}</span>
+                </a>
+              )}
               <p className={styles.feedback} role="status" aria-live="polite">{error || (wasAdded && !isSoldOut ? '장바구니에 담았습니다.' : '')}</p>
             </div>
             <dl className={styles.metadata}><dt>CATEGORY</dt><dd>{product.category}</dd></dl>

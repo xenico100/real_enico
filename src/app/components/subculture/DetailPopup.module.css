@@ -211,7 +211,42 @@
 }
 .primary { border-color: var(--accent); background: var(--accent); color: #fff; }
 .checkout { border-color: var(--ink); background: var(--ink); color: #fff; }
-.naverIcon { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; background: #03c75a; color: #fff; font-size: 12px; font-weight: 900; }
+.naverBuy {
+  border-color: #15de5a;
+  border-radius: 10px;
+  background: #15de5a;
+  color: #000;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  text-decoration: none;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.naverBuy:hover:not(:disabled) {
+  border-color: #10c950;
+  background: #10c950;
+  color: #000;
+}
+.naverBuy:active:not(:disabled) {
+  border-color: #0db547;
+  background: #0db547;
+  color: #000;
+}
+.naverBuy:focus-visible {
+  outline: 2px solid #111827;
+  outline-offset: 3px;
+}
+.naverBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #000;
+  color: #15de5a;
+}
 .feedback { min-height: 20px; margin: 0; color: var(--accent); font-size: 12px; line-height: 1.6; }
 .metadata { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 9px 18px; margin: 0; padding-top: 18px; border-top: 1px solid var(--line); font-family: ui-monospace, monospace; font-size: 11px; line-height: 1.6; }
 .metadata dt { color: #6b7280; }
