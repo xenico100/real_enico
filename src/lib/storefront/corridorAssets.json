@@ -1,5 +1,24 @@
 {
   "products": {
+    "9bb618c6-f95d-4058-b0bc-101f6e701603": {
+      "cutoutImg": "/corridor/assets/cutouts/garment_fishtail_cookie.webp",
+      "attachment": {
+        "aspect": 0.584167,
+        "center": [
+          0.4565,
+          0.015
+        ],
+        "left": [
+          0.382,
+          0.082
+        ],
+        "right": [
+          0.542,
+          0.082
+        ]
+      },
+      "mountStyle": "existing"
+    },
     "abda74c9-ad97-4c42-98c9-b32c3eb9235a": {
       "cutoutImg": "/corridor/assets/cutouts/garment_deep_black.webp",
       "attachment": {
