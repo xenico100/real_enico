@@ -234,8 +234,8 @@
 
   /* Inline Scrollable Brutalist Detail Panel when a 3D Garment is Clicked */
   .detail {
-    position: absolute; right: 28px; top: 24px; bottom: 24px; width: min(440px, 38vw);
-    max-height: calc(100dvh - 48px);
+    position: absolute; right: 24px; top: 20px; bottom: 20px; width: clamp(500px, 56vw, 940px);
+    max-height: calc(100dvh - 40px);
     border: 1px solid var(--line);
     background: rgba(255,255,255,.97);
     padding: 0;
@@ -255,12 +255,12 @@
 
   .d-head-row {
     flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 16px 20px 12px; border-bottom: 1px solid var(--line); background: #fff;
+    padding: 18px 28px 14px; border-bottom: 1px solid var(--line); background: #fff;
   }
   .d-scroll {
     flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
     overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
-    padding: 18px 20px 24px; scrollbar-gutter: stable;
+    padding: 24px 28px 32px; scrollbar-gutter: stable;
     scrollbar-width: thin; scrollbar-color: #b8001f #f3f4f6;
   }
   .d-scroll::-webkit-scrollbar { width: 6px; }
@@ -268,25 +268,25 @@
   .d-scroll::-webkit-scrollbar-thumb { background: #b8001f; }
   .d-cat {
     display: inline-block; border: 1px solid var(--accent); color: var(--accent);
-    padding: 3px 8px; font: 700 10px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase;
+    padding: 4px 10px; font: 700 10.5px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase;
   }
   .d-close-inline {
-    width: 32px; height: 32px; border: 1px solid var(--line); background: #fff;
-    color: var(--ink); font-size: 15px; cursor: pointer;
+    width: 36px; height: 36px; border: 1px solid var(--line); background: #fff;
+    color: var(--ink); font-size: 16px; cursor: pointer;
     display: inline-flex; align-items: center; justify-content: center;
   }
   .d-close-inline:hover { border-color: var(--accent); color: var(--accent); }
-  .d-title { margin: 0 0 4px; font: 900 clamp(22px, 2.4vw, 32px)/.96 var(--heading); letter-spacing: -.03em; text-transform: uppercase; overflow-wrap: anywhere; }
-  .d-sub { margin: 0; font: 600 13px/1.4 var(--body); color: var(--soft); }
-  .d-price { margin: 10px 0 0; font: 700 19px/1.1 var(--mono); color: var(--ink); }
+  .d-title { margin: 0 0 6px; font: 900 clamp(26px, 2.8vw, 40px)/.96 var(--heading); letter-spacing: -.03em; text-transform: uppercase; overflow-wrap: anywhere; }
+  .d-sub { margin: 0; font: 600 14px/1.45 var(--body); color: var(--soft); }
+  .d-price { margin: 12px 0 0; font: 700 22px/1.1 var(--mono); color: var(--ink); }
 
-  .d-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+  .d-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
   .d-actions .btn-enico[hidden] { display: none; }
   .d-actions.single { grid-template-columns: 1fr; }
   .btn-enico {
-    width: 100%; padding: 12px 10px; display: inline-flex; align-items: center; justify-content: center;
+    width: 100%; padding: 14px 14px; display: inline-flex; align-items: center; justify-content: center;
     border: 1px solid var(--accent); background: #fff; color: var(--accent);
-    font: 700 11.5px/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; text-decoration: none;
+    font: 700 12.5px/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; text-decoration: none;
     cursor: pointer; transition: all .18s ease; text-align: center;
   }
   .btn-enico:hover, .btn-enico.primary {
@@ -340,20 +340,20 @@
   }
 
   .d-desc {
-    margin-top: 16px; border: 1px solid var(--line); background: #f8f9fa;
-    padding: 13px 14px; font: 500 12.5px/1.68 var(--body); color: #374151;
+    margin-top: 20px; border: 1px solid var(--line); background: #f8f9fa;
+    padding: 16px 18px; font: 500 14px/1.75 var(--body); color: #374151;
     white-space: pre-line; overflow-wrap: anywhere;
   }
   .d-desc[hidden], .d-section[hidden] { display: none; }
-  .d-section { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .d-section { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); }
   .d-section-title {
-    margin: 0 0 10px; font: 700 10.5px/1 var(--mono); letter-spacing: .16em;
+    margin: 0 0 12px; font: 700 11px/1 var(--mono); letter-spacing: .16em;
     text-transform: uppercase; color: var(--soft);
   }
   .d-detail-media img {
     display: block; width: 100%; height: auto; border: 1px solid var(--line); background: #fff;
   }
-  .d-photo-stream { display: flex; flex-direction: column; gap: 10px; }
+  .d-photo-stream { display: flex; flex-direction: column; gap: 16px; }
   .d-photo-item {
     margin: 0; border: 1px solid var(--line); background: #f8f9fa; overflow: hidden;
   }
@@ -363,11 +363,11 @@
 
   .d-foot {
     flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
-    padding: 12px 20px; border-top: 1px solid var(--line); background: #fff;
-    font: 600 11px/1.2 var(--mono);
+    padding: 14px 28px; border-top: 1px solid var(--line); background: #fff;
+    font: 600 12px/1.2 var(--mono);
   }
   .d-foot button {
-    border: 0; background: none; color: var(--ink); font: 700 11px/1.2 var(--mono);
+    border: 0; background: none; color: var(--ink); font: 700 12px/1.2 var(--mono);
     cursor: pointer; padding: 4px 0; text-transform: uppercase;
   }
   .d-foot button:hover { color: var(--accent); }
