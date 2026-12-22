@@ -41,6 +41,13 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // 3D garment files live in versioned folders, so returning visitors never re-download them.
+        source: '/corridor/assets/models/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+        ],
+      },
+      {
         source: '/admin/:path*',
         headers: [
           { key: 'Cache-Control', value: 'private, no-store, max-age=0' },

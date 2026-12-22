@@ -5,7 +5,8 @@ import assets from './corridorAssets.json';
 export const CORRIDOR_CHANNEL = 'enico-corridor-v1';
 
 type Attachment = { aspect: number; center: number[]; left: number[]; right: number[] };
-type ProductAsset = { cutoutImg: string; attachment: Attachment; mountStyle: string };
+type GarmentModel = { src: string; height: number };
+type ProductAsset = { cutoutImg: string; attachment: Attachment; mountStyle: string; model3d?: GarmentModel };
 const productAssets: Record<string, ProductAsset> = assets.products;
 const productOrder = new Map(Object.keys(productAssets).map((id, index) => [id, index]));
 const collectionAssets: Record<string, { frameImg: string }> = assets.collections;
@@ -91,6 +92,7 @@ export function buildCorridorCatalog(products: Product[], collections: Collectio
         priceText: product.price > 0 ? `${product.price.toLocaleString('ko-KR')}원` : product.isSoldOut ? 'ARCHIVE' : '가격 문의',
         isSoldOut: Boolean(product.isSoldOut), hasCutout: Boolean(asset), cutoutImg: asset?.cutoutImg || product.image,
         attachment: asset?.attachment || defaultAttachment, mountStyle: asset?.mountStyle || 'clip',
+        model3d: asset?.model3d ?? null,
         description: product.description || '',
         detailImageUrl: product.detailImageUrl || '',
         smartstoreUrl: product.smartstoreUrl || '',

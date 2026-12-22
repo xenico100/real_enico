@@ -112,7 +112,11 @@
           0.14988
         ]
       },
-      "mountStyle": "clip"
+      "mountStyle": "clip",
+      "model3d": {
+        "src": "/corridor/assets/models/blueprint-jacket-v1",
+        "height": 3.2
+      }
     },
     "b9d11133-2e16-44c4-a448-bdfc8943ce27": {
       "cutoutImg": "/corridor/assets/cutouts/garment_04.webp",

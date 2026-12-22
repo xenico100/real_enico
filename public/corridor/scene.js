@@ -1,3 +1,4 @@
+import { createDetailSheet } from './detail-sheet.js?v=20261222-r16';
 const THREE = await import('./vendor/three.module.js').catch(error => { window.enicoBoot.fail(); throw error; });
 
 const CHANNEL = 'enico-corridor-v1';
@@ -246,7 +247,7 @@ function getSoldOutBadgeTexture() {
 }
 
 // Ceiling cables and clip hangers use the original cutout proportions and contours.
-function addSuspension(mesh, f, w, h, i, echo) {
+function addSuspension(mesh, f, w, h, i, echo, hangerTop = null) {
   const rig = new THREE.Group();
   rig.position.copy(mesh.position);
   rig.quaternion.copy(mesh.quaternion);
@@ -277,7 +278,12 @@ function addSuspension(mesh, f, w, h, i, echo) {
     rig.add(part);
   };
   let hook;
-  if (PIECES[i].mountStyle === 'existing') {
+  if (hangerTop !== null) {
+    // A 3D garment brings its own hanger; the cable only needs a ring for it to swing from.
+    const top = v(0, h * 0.5 + hangerTop, 0);
+    ring(top);
+    hook = top.clone().add(v(0, 0.06 * scale, 0));
+  } else if (PIECES[i].mountStyle === 'existing') {
     // The camera shirt already includes its real hanger in the photograph.
     hook = contact(meta.center);
   } else if (PIECES[i].mountStyle === 'ring' || ['Bags', 'Dolls'].includes(PIECES[i].catEn)) {
@@ -462,6 +468,87 @@ if (inStockCount > 1) {
       cIdx,
     });
   });
+}
+
+/* ============================================================
+   3D garments: a piece with a model swaps its photo for it as the visitor approaches.
+   Nothing is downloaded before that, and the photo stays if anything goes wrong.
+   ============================================================ */
+const MODEL_LOAD_AHEAD = 48, MODEL_GREET_AHEAD = 17, MODEL_KEEP_BEHIND = 4;
+const PHOTO_FADE_SECONDS = 0.35;
+const MODEL_TURN_PER_PIXEL = 0.0075, MODEL_TURN_BY_SHEET = 1.1;
+const modelPanels = panels.filter(panel => !panel.isCollection && !panel.echo && PIECES[panel.i].model3d);
+
+async function loadModel(panel) {
+  try {
+    const { canShowGarment3D, loadGarment } = await import('./garment3d.js?v=20261222-r16');
+    if (!canShowGarment3D()) return;
+    const { src, height } = PIECES[panel.i].model3d;
+    hangModel(panel, await loadGarment({ src, height, scene, camera, renderer, small: isMobile(), reduceMotion }));
+  } catch (error) {
+    console.warn('3D garment unavailable, keeping its photo:', error);
+  }
+}
+
+function hangModel(panel, model) {
+  const photo = panel.mesh;
+  const center = photo.position.clone().addScaledVector(panel.y, (panel.h - model.height) * 0.5);
+  panel.w = model.width;
+  panel.h = model.height;
+  // An undrawn plane keeps picking and camera framing identical to the photo garments.
+  const target = new THREE.Mesh(new THREE.PlaneGeometry(panel.w, panel.h), new THREE.MeshBasicMaterial({ visible: false }));
+  target.position.copy(center);
+  target.quaternion.copy(photo.quaternion);
+  target.userData.globalIdx = panel.i;
+  scene.add(target);
+  if (panel.badge) {
+    target.add(panel.badge);
+    panel.badge.position.y = -panel.h * 0.5 - panel.badgeH * 0.72;
+  }
+  const photoSuspension = panel.suspension;
+  panel.suspension = addSuspension(target, frameAt(panel.u), panel.w, panel.h, panel.i, false, model.hook);
+  panel.mesh = target;
+  scene.remove(photoSuspension.rig);
+  photoSuspension.rig.children.forEach(part => part.geometry.dispose());
+  photoSuspension.material.dispose();
+
+  const swingPoint = center.clone().addScaledVector(panel.y, panel.h * 0.5 + model.hook);
+  for (const part of [model.group, model.lights]) {
+    part.position.copy(swingPoint);
+    part.quaternion.copy(photo.quaternion);
+    scene.add(part);
+  }
+  photo.position.addScaledVector(panel.n, -model.depth * 0.5); // fades out behind the model, not through it
+  panel.model = model;
+  panel.photo = photo;
+  if (panel === focusedPanel && framesGarment() && detailPose(panel)) beginCameraTransition(280);
+}
+
+function updateModels(dt, u) {
+  for (const panel of modelPanels) {
+    const ahead = (panel.u - u) * LEN;
+    const near = panel === focusedPanel || (ahead > -MODEL_KEEP_BEHIND && ahead < MODEL_LOAD_AHEAD);
+    if (near && !panel.modelRequested && window.enicoBoot.state === 'ready') {
+      panel.modelRequested = true;
+      void loadModel(panel);
+    }
+    if (!panel.model) continue;
+    if (panel.photo) {
+      panel.photo.material.opacity -= dt / PHOTO_FADE_SECONDS;
+      if (panel.photo.material.opacity <= 0) {
+        scene.remove(panel.photo);
+        panel.photo.geometry.dispose();
+        panel.photo.material.dispose(); // the texture stays: the smaller echo still uses it
+        panel.photo = null;
+      }
+    }
+    // Seen as far away as a photo garment is, but it only moves while the visitor is near.
+    panel.model.group.visible = panel.mesh.visible;
+    if (!near) continue;
+    if (!panel.greeted && ahead < MODEL_GREET_AHEAD) { panel.greeted = true; panel.model.greet(); }
+    const inDetail = panel === focusedPanel;
+    panel.model.update(dt, inDetail ? sheet.cover * MODEL_TURN_BY_SHEET : 0, inDetail);
+  }
 }
 
 /* ============================================================
@@ -652,7 +739,10 @@ const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), mouse = new THREE.
 const mouseTarget = new THREE.Vector2();
 let hovered = null, opened = null, focusedPanel = null, cameraTransition = null;
 let tapGesture = null, detailScrollOrigin = 0, scenePickBlockedUntil = 0;
-const dPose = { pos: new THREE.Vector3(), look: new THREE.Vector3(), up: new THREE.Vector3() };
+const dPose = { pos: new THREE.Vector3(), look: new THREE.Vector3(), up: new THREE.Vector3(), shift: new THREE.Vector2() };
+const sheet = createDetailSheet({ detail: $('detail'), peek: $('dPeek'), title: $('dTitle'), onDismiss: () => closeDetail() });
+// The camera frames the opened garment beside the desktop card or above the resting mobile sheet.
+const framesGarment = () => !isMobile() || sheet.space > 0;
 const alphaMasks = new WeakMap();
 
 function visibleAtHit(hit) {
@@ -698,31 +788,64 @@ function pick(event) {
   return hit ? panels.find(panel => panel.mesh === hit.object) : null;
 }
 
-canvas.addEventListener('pointerdown', event => {
+function onScenePointerDown(event) {
   if (!event.isPrimary || event.button !== 0 || performance.now() < scenePickBlockedUntil || parentOverlayOpen || !$('mobileMenuOverlay').hidden) return;
   cancelNavigation();
-  tapGesture = { id: event.pointerId, x: event.clientX, y: event.clientY, yScroll: scrollY, moved: false, time: performance.now() };
-}, { passive: true });
-canvas.addEventListener('pointermove', event => {
+  const now = performance.now();
+  tapGesture = { id: event.pointerId, x: event.clientX, y: event.clientY, yScroll: scrollY, moved: false, time: now, model: modelPanels.length ? pick(event)?.model : null, turnX: event.clientX, turnTime: now };
+}
+// Dragging sideways across a 3D garment turns it; vertical swipes still scroll the corridor.
+function turnModel(event) {
+  const gesture = tapGesture;
+  if (!gesture?.model || event.pointerId !== gesture.id || !gesture.moved) return false;
+  if (!gesture.turning) {
+    if (Math.abs(event.clientX - gesture.x) <= Math.abs(event.clientY - gesture.y)) return false;
+    gesture.turning = true;
+    gesture.model.grab();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    canvas.classList.add('turning');
+  }
+  const now = performance.now();
+  gesture.model.drag((event.clientX - gesture.turnX) * MODEL_TURN_PER_PIXEL, (now - gesture.turnTime) / 1000);
+  gesture.turnX = event.clientX;
+  gesture.turnTime = now;
+  return true;
+}
+function releaseModel(gesture) {
+  if (!gesture?.turning) return;
+  gesture.model.release(performance.now() - gesture.turnTime > 90);
+  canvas.classList.remove('turning');
+}
+function onScenePointerMove(event) {
   if (tapGesture && event.pointerId === tapGesture.id && Math.hypot(event.clientX - tapGesture.x, event.clientY - tapGesture.y) > 9) tapGesture.moved = true;
+  if (turnModel(event)) return;
   if (event.pointerType === 'touch' || pageLock) return;
   mouseTarget.set((event.clientX / innerWidth) * 2 - 1, (event.clientY / innerHeight) * 2 - 1);
   hovered = pick(event);
   canvas.classList.toggle('hover', !!hovered);
-}, { passive: true });
+  canvas.classList.toggle('turnable', opened !== null && Boolean(hovered?.model));
+}
 canvas.addEventListener('pointerleave', () => {
   mouseTarget.set(0, 0); hovered = null; canvas.classList.remove('hover');
 });
-canvas.addEventListener('pointercancel', () => { tapGesture = null; }, { passive: true });
-canvas.addEventListener('pointerup', event => {
+function onScenePointerCancel() { releaseModel(tapGesture); tapGesture = null; }
+function onScenePointerUp(event) {
   const tap = tapGesture;
   tapGesture = null;
+  releaseModel(tap);
   if (performance.now() < scenePickBlockedUntil || parentOverlayOpen || !$('mobileMenuOverlay').hidden || !tap || tap.id !== event.pointerId || tap.moved || Math.abs(scrollY - tap.yScroll) > 4 ||
       performance.now() - tap.time > 700 || performance.now() - lastScrollAt < 90) return;
   if (opened !== null) { closeDetail(); return; }
   const panel = pick(event);
   if (panel) openPanel(panel);
-}, { passive: true });
+}
+// The space above the mobile sheet lies over the canvas and passes the same gestures on to the scene.
+for (const surface of [canvas, $('dPeek')]) {
+  surface.addEventListener('pointerdown', onScenePointerDown, { passive: true });
+  surface.addEventListener('pointermove', onScenePointerMove, { passive: true });
+  surface.addEventListener('pointerup', onScenePointerUp, { passive: true });
+  surface.addEventListener('pointercancel', onScenePointerCancel, { passive: true });
+}
 canvas.addEventListener('click', event => {
   if (event.detail !== 0 || performance.now() < scenePickBlockedUntil || parentOverlayOpen || !$('mobileMenuOverlay').hidden) return;
   if (opened !== null) { closeDetail(); return; }
@@ -733,42 +856,43 @@ canvas.addEventListener('click', event => {
 function beginCameraTransition(duration = 650) {
   cameraTransition = {
     start: performance.now(), duration: reduceMotion ? 0 : duration,
-    pos: camera.position.clone(), look: cLook.clone(), up: camera.up.clone(),
+    pos: camera.position.clone(), look: cLook.clone(), up: camera.up.clone(), shift: cShift.clone(),
   };
 }
 
-function detailPose(panel) {
-  const card = $('detail');
-  const width = canvas.clientWidth, height = canvas.clientHeight;
-  if (!panel || !card || card.hidden || width <= 0 || height <= 0) return false;
+// The part of the canvas the open details leave free, in px; null while there is no layout to read.
+function freeArea(width, height) {
+  if (sheet.space > 0) return { left: 16, right: width - 16, top: 16, bottom: Math.max(80, sheet.space - 16) };
   // An iframe can temporarily lose its layout during parent overlay transitions.
-  const layoutParent = card.offsetParent;
-  if (!layoutParent || card.offsetWidth <= 0 || card.offsetHeight <= 0) return false;
+  const card = $('detail'), layoutParent = card.offsetParent;
+  if (!layoutParent || card.offsetWidth <= 0 || card.offsetHeight <= 0) return null;
   const parent = layoutParent.getBoundingClientRect();
   const surface = canvas.getBoundingClientRect();
-  if (parent.width <= 0 || parent.height <= 0 || surface.width <= 0 || surface.height <= 0) return false;
-  const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2), aspect = width / height;
-  const mobile = isMobile(), sideCard = !mobile || width > height;
+  if (parent.width <= 0 || parent.height <= 0 || surface.width <= 0 || surface.height <= 0) return null;
   // Layout coordinates exclude the card's entry animation.
   const cardLeft = parent.left + card.offsetLeft - surface.left;
-  const cardTop = parent.top + card.offsetTop - surface.top;
-  const area = sideCard
-    ? { left: 20, right: Math.max(80, cardLeft - 20), top: 20, bottom: height - 20 }
-    : { left: 16, right: width - 16, top: 16, bottom: Math.max(80, cardTop - 16) };
+  return { left: 20, right: Math.max(80, cardLeft - 20), top: 20, bottom: height - 20 };
+}
+
+function detailPose(panel) {
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  if (!panel || $('detail').hidden || width <= 0 || height <= 0) return false;
+  const area = freeArea(width, height);
+  if (!area) return false;
+  const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2), aspect = width / height;
   const availableW = Math.max(48, area.right - area.left) * 0.9;
   const availableH = Math.max(48, area.bottom - area.top) * 0.9;
   const framingH = panel.h + (panel.suspension ? 0.5 : 0);
   const d = Math.max(
     framingH / (2 * tan * availableH / height),
     panel.w / (2 * tan * aspect * availableW / width)
-  );
+  ) + (panel.model ? panel.model.depth * 0.5 : 0);
   const center = panel.mesh.position.clone().addScaledVector(panel.y, panel.suspension ? 0.25 : 0);
-  const visibleW = 2 * d * tan * aspect, visibleH = 2 * d * tan;
-  const shiftX = (0.5 - (area.left + area.right) / (2 * width)) * visibleW;
-  const shiftY = ((area.top + area.bottom) / (2 * height) - 0.5) * visibleH;
-  dPose.look.copy(center).addScaledVector(panel.x, shiftX).addScaledVector(panel.y, shiftY);
-  dPose.pos.copy(dPose.look).addScaledVector(panel.n, d);
+  dPose.look.copy(center);
+  dPose.pos.copy(center).addScaledVector(panel.n, d);
   dPose.up.copy(panel.y).normalize();
+  // The camera stays square to the garment; the picture itself is shifted into the free area.
+  dPose.shift.set((width - area.left - area.right) * 0.5, (height - area.top - area.bottom) * 0.5);
   return true;
 }
 
@@ -781,6 +905,7 @@ function fillDetail(idx) {
   const item = ALL_ITEMS[idx];
   $('dCat').textContent = item.catEn;
   $('dTitle').textContent = item.title;
+  $('dHeadTitle').textContent = item.title;
   $('dSub').textContent = item.sub || '';
   $('dPrice').textContent = item.isSoldOut
     ? (item.price > 0 ? `${item.priceText} · SOLD OUT` : 'SOLD OUT · ARCHIVE')
@@ -890,6 +1015,7 @@ function fillDetail(idx) {
 }
 
 function openPanel(panel) {
+  const replacing = opened !== null;
   cancelNavigation();
   if (opened === null) detailReturnFocus = document.activeElement;
   opened = panel.i;
@@ -901,7 +1027,9 @@ function openPanel(panel) {
   document.body.classList.add('open');
   $('detail').hidden = false;
   $('dScroll').scrollTop = 0;
-  if (!isMobile() && detailPose(panel)) beginCameraTransition(680);
+  sheet.rest(replacing && !reduceMotion);
+  if (framesGarment() && detailPose(panel)) beginCameraTransition(isMobile() ? 900 : 680);
+  panel.model?.greet();
   hovered = null;
   mouseTarget.set(0, 0);
   canvas.classList.remove('hover');
@@ -913,12 +1041,14 @@ function openPanelByIndex(idx) {
 }
 function closeDetail() {
   if (opened === null) return;
-  const wasMobile = isMobile();
+  releaseModel(tapGesture);
   tapGesture = null;
+  focusedPanel?.model?.front();
   scenePickBlockedUntil = Math.max(scenePickBlockedUntil, performance.now() + 250);
   opened = null;
   focusedPanel = null;
-  if (!wasMobile) beginCameraTransition(620);
+  if (framesGarment()) beginCameraTransition(620);
+  sheet.leave();
   document.body.classList.remove('open');
   $('detail').hidden = true;
   syncScrollLock();
@@ -994,7 +1124,7 @@ bindOutsideScroll(canvas, () => opened !== null && !parentOverlayOpen && $('mobi
 // Keep wheel scrolling inside the inline detail panel from chaining into the corridor scroll.
 $('detail').addEventListener('wheel', event => {
   event.stopPropagation();
-  const scroller = $('dScroll');
+  const scroller = isMobile() ? $('detail') : $('dScroll');
   if (!scroller) return;
   const maxTop = scroller.scrollHeight - scroller.clientHeight;
   if (maxTop <= 0 || (event.deltaY < 0 && scroller.scrollTop <= 0) || (event.deltaY > 0 && scroller.scrollTop >= maxTop)) {
@@ -1062,13 +1192,15 @@ addEventListener('keydown', event => {
 let lineTarget = 0.52, start = performance.now(), last = start;
 const sPos = new THREE.Vector3(), sLook = new THREE.Vector3(), sUp = new THREE.Vector3();
 const cPos = new THREE.Vector3(), cLook = new THREE.Vector3(), cUp = new THREE.Vector3();
+const sShift = new THREE.Vector2(), cShift = new THREE.Vector2();
 
 function resize() {
   renderer.setSize(innerWidth, innerHeight, false);
   camera.aspect = innerWidth / innerHeight;
   camera.fov = isMobile() ? 76 : 66;
   camera.updateProjectionMatrix();
-  if (focusedPanel && !parentOverlayOpen && !$('detail').hidden && !isMobile()) {
+  sheet.measure();
+  if (focusedPanel && !parentOverlayOpen && !$('detail').hidden && framesGarment()) {
     if (detailPose(focusedPanel)) beginCameraTransition(280);
   } else if (!pageLock) {
     progTarget = THREE.MathUtils.clamp(scrollY / maxScroll(), 0, 1);
@@ -1090,7 +1222,9 @@ resize();
 const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 
 function frame(now) {
-  if (document.hidden || parentOverlayOpen) { last = now; requestAnimationFrame(frame); return; }
+  // Nothing of the scene shows behind a sheet that covers the screen.
+  const covered = opened !== null && sheet.cover >= 1;
+  if (document.hidden || parentOverlayOpen || covered) { last = now; requestAnimationFrame(frame); return; }
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   const age = (now - start) / 1000;
@@ -1117,23 +1251,29 @@ function frame(now) {
   sLook.copy(fa.p).addScaledVector(fa.r, mouse.x * 0.3 * par).addScaledVector(fa.up, -mouse.y * 0.18 * par);
   sUp.copy(f.up);
 
-  const useDetailCamera = opened !== null && !isMobile();
+  const useDetailCamera = opened !== null && framesGarment();
   const targetPos = useDetailCamera ? dPose.pos : sPos;
   const targetLook = useDetailCamera ? dPose.look : sLook;
   const targetUp = useDetailCamera ? dPose.up : sUp;
+  // The garment rises at half the sheet's speed and stays centred in the space that is left.
+  if (useDetailCamera) sShift.set(dPose.shift.x, dPose.shift.y + sheet.cover * sheet.space * 0.5);
+  else sShift.set(0, 0);
   if (cameraTransition) {
     const t = cameraTransition.duration === 0 ? 1 : THREE.MathUtils.clamp((now - cameraTransition.start) / cameraTransition.duration, 0, 1);
     const blend = ease(t);
     cPos.lerpVectors(cameraTransition.pos, targetPos, blend);
     cLook.lerpVectors(cameraTransition.look, targetLook, blend);
     cUp.lerpVectors(cameraTransition.up, targetUp, blend).normalize();
+    cShift.lerpVectors(cameraTransition.shift, sShift, blend);
     if (t === 1) cameraTransition = null;
   } else {
-    cPos.copy(targetPos); cLook.copy(targetLook); cUp.copy(targetUp);
+    cPos.copy(targetPos); cLook.copy(targetLook); cUp.copy(targetUp); cShift.copy(sShift);
   }
   camera.position.copy(cPos);
   camera.up.copy(cUp);
   camera.lookAt(cLook);
+  if (cShift.x || cShift.y) camera.setViewOffset(innerWidth, innerHeight, cShift.x, cShift.y, innerWidth, innerHeight);
+  else if (camera.view?.enabled) camera.clearViewOffset();
 
   let best = 0, bd = Infinity;
   itemU.forEach((pu, i) => {
@@ -1168,6 +1308,7 @@ function frame(now) {
     panel.mesh.visible = visible;
     if (panel.suspension) panel.suspension.rig.visible = visible;
   }
+  updateModels(dt, u);
   renderer.render(scene, camera);
   if (window.enicoBoot.state !== 'ready' && (pieceTextures[0]?.image?.complete || (!PIECES.length && colTextures[0]?.image?.complete))) window.enicoBoot.ready();
   requestAnimationFrame(frame);
