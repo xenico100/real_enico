@@ -114,7 +114,7 @@
       },
       "mountStyle": "clip",
       "model3d": {
-        "src": "/corridor/assets/models/blueprint-jacket-v1",
+        "src": "/corridor/assets/models/blueprint-jacket-v2",
         "height": 3.2
       }
     },

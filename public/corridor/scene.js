@@ -1,4 +1,4 @@
-import { createDetailSheet } from './detail-sheet.js?v=20261222-r16';
+import { createDetailSheet } from './detail-sheet.js?v=20261223-r17';
 const THREE = await import('./vendor/three.module.js').catch(error => { window.enicoBoot.fail(); throw error; });
 
 const CHANNEL = 'enico-corridor-v1';
@@ -477,14 +477,21 @@ if (inStockCount > 1) {
 const MODEL_LOAD_AHEAD = 48, MODEL_GREET_AHEAD = 17, MODEL_KEEP_BEHIND = 4;
 const PHOTO_FADE_SECONDS = 0.35;
 const MODEL_TURN_PER_PIXEL = 0.0075, MODEL_TURN_BY_SHEET = 1.1;
-const modelPanels = panels.filter(panel => !panel.isCollection && !panel.echo && PIECES[panel.i].model3d);
+const modelPanels = panels.filter(panel => !panel.isCollection && PIECES[panel.i].model3d);
+const modelsRequested = new Set();
+const modelLights = []; // one rig per loaded model, turned with whichever of its garments the visitor is nearest to
 
-async function loadModel(panel) {
+/** Loads a piece's model once and hangs it everywhere the piece appears, its smaller echo included. */
+async function loadModel(pieceIdx) {
+  const { src, height } = PIECES[pieceIdx].model3d;
+  const hung = modelPanels.filter(panel => panel.i === pieceIdx);
+  const mainWidth = hung.find(panel => !panel.echo).w;
   try {
-    const { canShowGarment3D, loadGarment } = await import('./garment3d.js?v=20261222-r16');
+    const { canShowGarment3D, loadGarment } = await import('./garment3d.js?v=20261223-r17');
     if (!canShowGarment3D()) return;
-    const { src, height } = PIECES[panel.i].model3d;
-    hangModel(panel, await loadGarment({ src, height, scene, camera, renderer, small: isMobile(), reduceMotion }));
+    const garment = await loadGarment({ src, scene, camera, renderer, small: isMobile(), reduceMotion });
+    modelLights.push({ rig: garment.lights, panels: hung, aimed: false });
+    for (const panel of hung) hangModel(panel, garment.hang(height * panel.w / mainWidth));
   } catch (error) {
     console.warn('3D garment unavailable, keeping its photo:', error);
   }
@@ -506,31 +513,39 @@ function hangModel(panel, model) {
     panel.badge.position.y = -panel.h * 0.5 - panel.badgeH * 0.72;
   }
   const photoSuspension = panel.suspension;
-  panel.suspension = addSuspension(target, frameAt(panel.u), panel.w, panel.h, panel.i, false, model.hook);
+  panel.suspension = addSuspension(target, frameAt(panel.u), panel.w, panel.h, panel.i, panel.echo, model.hook);
   panel.mesh = target;
   scene.remove(photoSuspension.rig);
   photoSuspension.rig.children.forEach(part => part.geometry.dispose());
   photoSuspension.material.dispose();
 
-  const swingPoint = center.clone().addScaledVector(panel.y, panel.h * 0.5 + model.hook);
-  for (const part of [model.group, model.lights]) {
-    part.position.copy(swingPoint);
-    part.quaternion.copy(photo.quaternion);
-    scene.add(part);
-  }
+  model.group.position.copy(center).addScaledVector(panel.y, panel.h * 0.5 + model.hook);
+  model.group.quaternion.copy(photo.quaternion);
+  scene.add(model.group);
   photo.position.addScaledVector(panel.n, -model.depth * 0.5); // fades out behind the model, not through it
   panel.model = model;
   panel.photo = photo;
   if (panel === focusedPanel && framesGarment() && detailPose(panel)) beginCameraTransition(280);
 }
 
+function aimModelLights(dt, u) {
+  for (const light of modelLights) {
+    const ahead = light.panels.filter(panel => panel.model && (panel.u - u) * LEN > -MODEL_KEEP_BEHIND).sort((a, b) => a.u - b.u);
+    const nearest = focusedPanel?.model && light.panels.includes(focusedPanel) ? focusedPanel : ahead[0];
+    if (!nearest) continue;
+    light.rig.quaternion.slerp(nearest.model.group.quaternion, light.aimed && !reduceMotion ? 1 - Math.exp(-dt * 4) : 1);
+    light.aimed = true;
+  }
+}
+
 function updateModels(dt, u) {
+  aimModelLights(dt, u);
   for (const panel of modelPanels) {
     const ahead = (panel.u - u) * LEN;
     const near = panel === focusedPanel || (ahead > -MODEL_KEEP_BEHIND && ahead < MODEL_LOAD_AHEAD);
-    if (near && !panel.modelRequested && window.enicoBoot.state === 'ready') {
-      panel.modelRequested = true;
-      void loadModel(panel);
+    if (near && !modelsRequested.has(panel.i) && window.enicoBoot.state === 'ready') {
+      modelsRequested.add(panel.i);
+      void loadModel(panel.i);
     }
     if (!panel.model) continue;
     if (panel.photo) {
@@ -538,7 +553,7 @@ function updateModels(dt, u) {
       if (panel.photo.material.opacity <= 0) {
         scene.remove(panel.photo);
         panel.photo.geometry.dispose();
-        panel.photo.material.dispose(); // the texture stays: the smaller echo still uses it
+        panel.photo.material.dispose(); // its texture is shared with the other places the piece hangs
         panel.photo = null;
       }
     }
@@ -788,11 +803,15 @@ function pick(event) {
   return hit ? panels.find(panel => panel.mesh === hit.object) : null;
 }
 
+// While a piece's details are open only that garment turns, not its echo behind it.
+function turnableModel(panel) {
+  return panel?.model && (opened === null || panel === focusedPanel) ? panel.model : null;
+}
 function onScenePointerDown(event) {
   if (!event.isPrimary || event.button !== 0 || performance.now() < scenePickBlockedUntil || parentOverlayOpen || !$('mobileMenuOverlay').hidden) return;
   cancelNavigation();
   const now = performance.now();
-  tapGesture = { id: event.pointerId, x: event.clientX, y: event.clientY, yScroll: scrollY, moved: false, time: now, model: modelPanels.length ? pick(event)?.model : null, turnX: event.clientX, turnTime: now };
+  tapGesture = { id: event.pointerId, x: event.clientX, y: event.clientY, yScroll: scrollY, moved: false, time: now, model: turnableModel(modelPanels.length ? pick(event) : null), turnX: event.clientX, turnTime: now };
 }
 // Dragging sideways across a 3D garment turns it; vertical swipes still scroll the corridor.
 function turnModel(event) {
@@ -823,7 +842,7 @@ function onScenePointerMove(event) {
   mouseTarget.set((event.clientX / innerWidth) * 2 - 1, (event.clientY / innerHeight) * 2 - 1);
   hovered = pick(event);
   canvas.classList.toggle('hover', !!hovered);
-  canvas.classList.toggle('turnable', opened !== null && Boolean(hovered?.model));
+  canvas.classList.toggle('turnable', opened !== null && Boolean(turnableModel(hovered)));
 }
 canvas.addEventListener('pointerleave', () => {
   mouseTarget.set(0, 0); hovered = null; canvas.classList.remove('hover');

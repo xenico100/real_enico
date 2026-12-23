@@ -84,15 +84,15 @@ test('a garment with a 3D model points at files that exist, and every other garm
   const jacketId = '982b4666-41dd-4002-937f-f49e692721ee';
   const jacket = makeProduct({ id: jacketId, name: 'BLUEPRINT DENIM JACKET', category: '아우터' });
   const pieces = buildCorridorCatalog([jacket, makeProduct()], []).pieces;
-  assert.deepEqual(pieces.find(piece => piece.id === jacketId).model3d, { src: '/corridor/assets/models/blueprint-jacket-v1', height: 3.2 });
+  assert.deepEqual(pieces.find(piece => piece.id === jacketId).model3d, { src: '/corridor/assets/models/blueprint-jacket-v2', height: 3.2 });
   assert.equal(pieces.find(piece => piece.id === 'new-product').model3d, null);
   assert.ok(pieces.find(piece => piece.id === jacketId).cutoutImg, 'the photo remains as the fallback');
-  assert.match(JSON.stringify(assets), /blueprint-jacket-v1/);
+  assert.match(JSON.stringify(assets), /blueprint-jacket-v2/);
   const loader = fs.readFileSync(path.join(root, 'public/corridor/garment3d.js'), 'utf8');
   const files = [...loader.matchAll(/`\$\{src\}\/([a-z-]+)(\$\{size\})?\.(webp|bin)`/g)];
   assert.equal(files.length, 6);
   for (const [, name, sized, extension] of files) for (const size of sized ? ['', '-small'] : ['']) {
-    assert.ok(fs.existsSync(path.join(root, 'public/corridor/assets/models/blueprint-jacket-v1', `${name}${size}.${extension}`)), `${name}${size}.${extension}`);
+    assert.ok(fs.existsSync(path.join(root, 'public/corridor/assets/models/blueprint-jacket-v2', `${name}${size}.${extension}`)), `${name}${size}.${extension}`);
   }
 });
 

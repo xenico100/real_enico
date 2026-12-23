@@ -101,7 +101,13 @@ vec3 garmentTone(vec3 c){
 }
 `;
 
-function withCloth(material, flex, drop, { rawDenim = false } = {}) {
+// The trim sheet keeps one metal per quarter of its top row: antique buttons, silver caps, aged brass snaps, silver snaps.
+// Everything below that row is the silver buckle.
+const FINISHES = `
+  diffuseColor.rgb *= vMapUv.y > 0.25 || (vMapUv.x > 0.25 && vMapUv.x < 0.5) || vMapUv.x > 0.75 ? vec3(3.6)
+    : vMapUv.x < 0.25 ? vec3(1.0) : vec3(1.9, 1.6, 1.2);`;
+
+function withCloth(material, flex, drop, { rawDenim = false, metal = false } = {}) {
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, flex);
     shader.vertexShader = shader.vertexShader
@@ -120,14 +126,14 @@ vec3 swayed(vec3 p){
       .replace('#include <common>', `#include <common>\nvarying float vAo;${TONE}`)
       // Unwashed denim photographs lighter than it looks; only plain dark cloth is deepened.
       .replace('#include <map_fragment>', `#include <map_fragment>${rawDenim ? `
-  diffuseColor.rgb *= mix(vec3(0.813, 0.689, 0.464), vec3(1.0), smoothstep(0.08, 0.3, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))));` : ''}`)
+  diffuseColor.rgb *= mix(vec3(0.813, 0.689, 0.464), vec3(1.0), smoothstep(0.08, 0.3, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))));` : ''}${metal ? FINISHES : ''}`)
       .replace('#include <opaque_fragment>', `
   ${rawDenim ? 'float lit = dot(outgoingLight, vec3(1.0)) / max(dot(diffuseColor.rgb, vec3(1.0)), 0.003);' : ''}
   float shade = vAo * mix(0.55, 1.0, vAo);
   outgoingLight = garmentTone(outgoingLight * shade)${rawDenim ? ' + DENIM_BLOOM * lit * shade' : ''};
 #include <opaque_fragment>`);
   };
-  material.customProgramCacheKey = () => `garment-${rawDenim ? 1 : 0}`;
+  material.customProgramCacheKey = () => `garment-${rawDenim ? 1 : 0}${metal ? 1 : 0}`;
   return material;
 }
 
@@ -222,8 +228,12 @@ export function canShowGarment3D() {
     && !network?.saveData && !/2g/.test(network?.effectiveType || '') && !(navigator.deviceMemory < 2);
 }
 
-/** Resolves once everything is on the GPU, so revealing the group does not drop a frame. */
-export async function loadGarment({ src, height, scene, camera, renderer, small, reduceMotion }) {
+/**
+ * Resolves once everything is on the GPU, so revealing a garment does not drop a frame.
+ * `hang(height)` makes one garment; all of them share the downloaded geometry and textures.
+ * `lights` is one rig for all: turn it the way the garment nearest the visitor faces.
+ */
+export async function loadGarment({ src, scene, camera, renderer, small, reduceMotion }) {
   const size = small ? '-small' : '';
   const anisotropy = Math.min(small ? 4 : 8, renderer.capabilities.getMaxAnisotropy());
   const [{ head, parts }, color, normal, trim, trimNormal, lining] = await Promise.all([
@@ -234,25 +244,35 @@ export async function loadGarment({ src, height, scene, camera, renderer, small,
     loadTexture(`${src}/trim-normal.webp`),
     loadTexture(`${src}/lining.webp`, { srgb: true, repeat: true }),
   ]);
-  const flex = { uLag: { value: new THREE.Vector2() }, uArm: { value: new THREE.Vector2() }, uTwist: { value: 0 } };
-  const drop = RIGID_Y - head.lo[1];
   const matcap = metalBall();
   const up = new THREE.Vector2(1, -1);
-  const materials = {
-    cloth: withCloth(new THREE.MeshLambertMaterial({ map: color, normalMap: normal, normalScale: up }), flex, drop, { rawDenim: true }),
-    lining: withCloth(new THREE.MeshLambertMaterial({ map: lining, color: 0x8f9096 }), flex, drop),
-    metal: withCloth(new THREE.MeshMatcapMaterial({ map: trim, normalMap: trimNormal, normalScale: up, matcap }), flex, drop),
-    trim: withCloth(new THREE.MeshLambertMaterial({ map: trim, side: THREE.DoubleSide }), flex, drop),
-  };
+  const drop = RIGID_Y - head.lo[1];
 
-  const group = new THREE.Group(), swing = new THREE.Group(), turn = new THREE.Group(), body = new THREE.Group();
-  body.position.y = -RAIL_Y;
-  parts.forEach(({ name, geometry }) => body.add(new THREE.Mesh(geometry, materials[name])));
-  turn.add(body, ...buildHanger(head.shoulder, new THREE.MeshMatcapMaterial({ color: 0xc9ced6, matcap })));
-  swing.add(turn);
-  group.add(swing);
-  const scale = height / (head.hi[1] - head.lo[1]);
-  group.scale.setScalar(scale);
+  function hang(height) {
+    const flex = { uLag: { value: new THREE.Vector2() }, uArm: { value: new THREE.Vector2() }, uTwist: { value: 0 } };
+    const materials = {
+      cloth: withCloth(new THREE.MeshLambertMaterial({ map: color, normalMap: normal, normalScale: up }), flex, drop, { rawDenim: true }),
+      lining: withCloth(new THREE.MeshLambertMaterial({ map: lining, color: new THREE.Color(0.86, 0.9, 0.87) }), flex, drop),
+      metal: withCloth(new THREE.MeshMatcapMaterial({ map: trim, normalMap: trimNormal, normalScale: up, matcap }), flex, drop, { metal: true }),
+      trim: withCloth(new THREE.MeshLambertMaterial({ map: trim, side: THREE.DoubleSide }), flex, drop),
+    };
+    const group = new THREE.Group(), swing = new THREE.Group(), turn = new THREE.Group(), body = new THREE.Group();
+    body.position.y = -RAIL_Y;
+    parts.forEach(({ name, geometry }) => body.add(new THREE.Mesh(geometry, materials[name])));
+    turn.add(body, ...buildHanger(head.shoulder, new THREE.MeshMatcapMaterial({ color: 0xc9ced6, matcap })));
+    swing.add(turn);
+    group.add(swing);
+    const scale = height / (head.hi[1] - head.lo[1]);
+    group.scale.setScalar(scale);
+    return {
+      group,
+      width: (head.hi[0] - head.lo[0]) * scale,
+      height,
+      depth: (head.hi[2] - head.lo[2]) * scale,
+      hook: (RAIL_Y - head.hi[1]) * scale, // swing point above the top of the cloth
+      ...createMotion(swing, turn, flex, reduceMotion),
+    };
+  }
 
   const lights = buildLights();
   const sky = new THREE.HemisphereLight(0xf4f6ff, 0x8a8c94, 1.5);
@@ -262,18 +282,11 @@ export async function loadGarment({ src, height, scene, camera, renderer, small,
       await nextFrame();
       renderer.initTexture(texture);
     }
-    await renderer.compileAsync(group, camera, scene);
+    await renderer.compileAsync(hang(1).group, camera, scene); // every later garment reuses these programs
   } catch (error) {
     scene.remove(lights, sky);
     throw error;
   }
 
-  return {
-    group, lights,
-    width: (head.hi[0] - head.lo[0]) * scale,
-    height,
-    depth: (head.hi[2] - head.lo[2]) * scale,
-    hook: (RAIL_Y - head.hi[1]) * scale, // swing point above the top of the cloth
-    ...createMotion(swing, turn, flex, reduceMotion),
-  };
+  return { lights, hang };
 }
