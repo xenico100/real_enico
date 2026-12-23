@@ -1,141 +1,17 @@
 // A garment modelled from its product photos, hung in the corridor in place of the flat cutout.
 // Loaded on demand by scene.js; any failure here leaves the photo cutout in place.
 import * as THREE from './vendor/three.module.js';
+import { loadGeometry, metalBall, nextFrame } from './garment-assets.js?v=20261223-r18';
 
 const RAIL_Y = 1.632;   // metres in the source model: the point the hanger swings from
 const RIGID_Y = 1.5;    // cloth above this line follows the hanger rigidly
+// Each cloth brings its own textures and shading, downloaded only with a garment made of it.
+const OUTFITS = {
+  denim: () => import('./garment-denim.js?v=20261223-r18'),
+  corduroy: () => import('./garment-corduroy.js?v=20261223-r18'),
+};
 const IDLE_BEFORE_FRONT = 3.5;
 const PHYSICS_STEP = 1 / 90;
-
-const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
-
-/* ---------- geometry: gzip of [u32 header size][JSON header][delta-coded byte planes] ---------- */
-async function loadGeometry(url) {
-  const response = await fetch(url, { priority: 'low' });
-  if (!response.ok || !response.body) throw new Error(`Garment geometry ${response.status}`);
-  const bytes = new Uint8Array(await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
-  const headSize = new DataView(bytes.buffer).getUint32(0, true);
-  const head = JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + headSize)));
-  let at = 4 + headSize;
-  const words = count => {
-    const out = new Uint16Array(count);
-    for (let i = 0, value = 0; i < count; i++) {
-      const z = bytes[at + i] | (bytes[at + count + i] << 8);
-      value = (value + ((z >>> 1) ^ -(z & 1))) & 0xffff;
-      out[i] = value;
-    }
-    at += count * 2;
-    return out;
-  };
-  const small = count => {
-    const out = new Uint8Array(count);
-    for (let i = 0, value = 0; i < count; i++) out[i] = value = (value + bytes[at + i]) & 255;
-    at += count;
-    return out;
-  };
-  const parts = head.parts.map(({ name, verts, indices }) => {
-    const position = new Float32Array(verts * 3), uv = new Float32Array(verts * 2), normal = new Int8Array(verts * 4);
-    for (let c = 0; c < 3; c++) words(verts).forEach((v, i) => { position[i * 3 + c] = head.lo[c] + v / 65535 * head.span; });
-    // Textures are uploaded unflipped, so V runs from the top.
-    for (let c = 0; c < 2; c++) words(verts).forEach((v, i) => { const t = head.uv[0] + v / 65535 * head.uv[1]; uv[i * 2 + c] = c ? 1 - t : t; });
-    for (let c = 0; c < 3; c++) small(verts).forEach((v, i) => { normal[i * 4 + c] = v; });
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
-    geometry.setAttribute('normal', new THREE.BufferAttribute(normal, 4, true));
-    geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-    geometry.setAttribute('aAo', new THREE.BufferAttribute(small(verts), 1, true));
-    geometry.setIndex(new THREE.BufferAttribute(words(indices), 1));
-    geometry.computeBoundingSphere();
-    geometry.boundingSphere.radius *= 1.15; // room for the sway added in the vertex shader
-    return { name, geometry };
-  });
-  return { head, parts };
-}
-
-async function loadTexture(url, { srgb = false, repeat = false, anisotropy = 4 } = {}) {
-  const response = await fetch(url, { priority: 'low' });
-  if (!response.ok) throw new Error(`Garment texture ${response.status}`);
-  // Decoded off the main thread, in the exact layout the GPU takes, so the upload converts nothing.
-  const bitmap = await createImageBitmap(await response.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
-  const texture = new THREE.Texture(bitmap);
-  texture.flipY = false;
-  texture.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-  texture.anisotropy = anisotropy;
-  if (repeat) texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.needsUpdate = true;
-  return texture;
-}
-
-/* ---------- materials: two lights and a painted metal ball, no shadow or reflection passes ---------- */
-function metalBall() {
-  const ball = document.createElement('canvas');
-  ball.width = ball.height = 128;
-  // Drawn by the CPU: a GPU canvas here stalls the corridor for about 150 ms while it starts up.
-  const context = ball.getContext('2d', { willReadFrequently: true });
-  const base = context.createLinearGradient(0, 0, 0, 128);
-  [[0, '#e9ebee'], [0.36, '#a9adb4'], [0.52, '#5c6068'], [0.72, '#84888f'], [1, '#33363b']].forEach(stop => base.addColorStop(...stop));
-  context.fillStyle = base;
-  context.fillRect(0, 0, 128, 128);
-  [[40, 34, 30, 0.95], [100, 58, 18, 0.55]].forEach(([x, y, radius, alpha]) => {
-    const glow = context.createRadialGradient(x, y, 0, x, y, radius);
-    glow.addColorStop(0, `rgba(255,255,255,${alpha})`);
-    glow.addColorStop(1, 'rgba(255,255,255,0)');
-    context.fillStyle = glow;
-    context.fillRect(0, 0, 128, 128);
-  });
-  const texture = new THREE.CanvasTexture(ball);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
-}
-
-// The corridor renders photos without tone mapping, so the garment applies its own.
-const TONE = `
-const vec3 DENIM_BLOOM = vec3(0.0034, 0.0034, 0.0035); // the faint grey fuzz of heavy cotton
-vec3 garmentTone(vec3 c){
-  float low = min(c.r, min(c.g, c.b));
-  c -= low < 0.08 ? low - 6.25 * low * low : 0.04;
-  float peak = max(c.r, max(c.g, c.b));
-  if (peak < 0.76) return c;
-  float next = 1.0 - 0.0576 / (peak - 0.52);
-  return mix(c * next / peak, vec3(next), 1.0 - 1.0 / (0.15 * (peak - next) + 1.0));
-}
-`;
-
-// The trim sheet keeps one metal per quarter of its top row: antique buttons, silver caps, aged brass snaps, silver snaps.
-// Everything below that row is the silver buckle.
-const FINISHES = `
-  diffuseColor.rgb *= vMapUv.y > 0.25 || (vMapUv.x > 0.25 && vMapUv.x < 0.5) || vMapUv.x > 0.75 ? vec3(3.6)
-    : vMapUv.x < 0.25 ? vec3(1.0) : vec3(1.9, 1.6, 1.2);`;
-
-function withCloth(material, flex, drop, { rawDenim = false, metal = false } = {}) {
-  material.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, flex);
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>
-attribute float aAo; varying float vAo;
-uniform vec2 uLag; uniform vec2 uArm; uniform float uTwist;
-vec3 swayed(vec3 p){
-  float w = clamp((${RIGID_Y.toFixed(3)} - p.y) / ${drop.toFixed(4)}, 0.0, 1.15);
-  float a = uTwist * w, c = cos(a), s = sin(a);
-  float arm = smoothstep(0.17, 0.29, abs(p.x)) * w * w;
-  p.xz = mat2(c, -s, s, c) * p.xz + uLag * w * w + uArm * arm;
-  return p;
-}`)
-      .replace('#include <begin_vertex>', 'vec3 transformed = swayed(position); vAo = aAo;');
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying float vAo;${TONE}`)
-      // Unwashed denim photographs lighter than it looks; only plain dark cloth is deepened.
-      .replace('#include <map_fragment>', `#include <map_fragment>${rawDenim ? `
-  diffuseColor.rgb *= mix(vec3(0.813, 0.689, 0.464), vec3(1.0), smoothstep(0.08, 0.3, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))));` : ''}${metal ? FINISHES : ''}`)
-      .replace('#include <opaque_fragment>', `
-  ${rawDenim ? 'float lit = dot(outgoingLight, vec3(1.0)) / max(dot(diffuseColor.rgb, vec3(1.0)), 0.003);' : ''}
-  float shade = vAo * mix(0.55, 1.0, vAo);
-  outgoingLight = garmentTone(outgoingLight * shade)${rawDenim ? ' + DENIM_BLOOM * lit * shade' : ''};
-#include <opaque_fragment>`);
-  };
-  material.customProgramCacheKey = () => `garment-${rawDenim ? 1 : 0}${metal ? 1 : 0}`;
-  return material;
-}
 
 /* ---------- hanger ---------- */
 function buildHanger(shoulder, material) {
@@ -167,7 +43,8 @@ function createMotion(swing, turn, flex, reduceMotion) {
     s.t += dt;
     const before = s.vyaw;
     if (s.goal !== null) [s.yaw, s.vyaw] = spring(s.yaw, s.vyaw, s.goal, 16, 6.4, dt);
-    else if (!s.held) { s.vyaw *= Math.exp(-2.1 * dt); s.yaw += s.vyaw * dt; }
+    else if (s.held) s.vyaw *= Math.exp(-9 * dt); // a hand that stops moving lets the cloth hang straight again
+    else { s.vyaw *= Math.exp(-2.1 * dt); s.yaw += s.vyaw * dt; }
     const push = THREE.MathUtils.clamp((s.vyaw - before) / dt, -60, 60);
     const gust = air * (Math.sin(s.t * 0.83) * 0.6 + Math.sin(s.t * 1.37 + 1.1) * 0.4);
     [s.roll, s.vroll] = spring(s.roll, s.vroll, gust * 0.009 - air * s.vyaw * 0.012, 26, 1.7, dt);
@@ -228,65 +105,74 @@ export function canShowGarment3D() {
     && !network?.saveData && !/2g/.test(network?.effectiveType || '') && !(navigator.deviceMemory < 2);
 }
 
+/* ---------- one set of lights for every garment: another lamp would make each material compile again ---------- */
+let stage = null;
+function lightStage(scene) {
+  if (stage) return stage;
+  const lights = buildLights(), sky = new THREE.HemisphereLight(0xf4f6ff, 0x8a8c94, 1.5);
+  scene.add(lights, sky);
+  stage = { lights, ball: metalBall() };
+  return stage;
+}
+
 /**
  * Resolves once everything is on the GPU, so revealing a garment does not drop a frame.
  * `hang(height)` makes one garment; all of them share the downloaded geometry and textures.
- * `lights` is one rig for all: turn it the way the garment nearest the visitor faces.
+ * `lights` is one rig for all garments: turn it the way the garment nearest the visitor faces.
  */
-export async function loadGarment({ src, scene, camera, renderer, small, reduceMotion }) {
-  const size = small ? '-small' : '';
+export async function loadGarment({ src, cloth, scene, camera, renderer, small, reduceMotion }) {
+  const { lights, ball } = lightStage(scene);
   const anisotropy = Math.min(small ? 4 : 8, renderer.capabilities.getMaxAnisotropy());
-  const [{ head, parts }, color, normal, trim, trimNormal, lining] = await Promise.all([
+  const [{ head, parts }, { textures, dress }] = await Promise.all([
     loadGeometry(`${src}/geometry.bin`),
-    loadTexture(`${src}/color${size}.webp`, { srgb: true, anisotropy }),
-    loadTexture(`${src}/normal${size}.webp`, { anisotropy }),
-    loadTexture(`${src}/trim${size}.webp`, { srgb: true, anisotropy }),
-    loadTexture(`${src}/trim-normal.webp`),
-    loadTexture(`${src}/lining.webp`, { srgb: true, repeat: true }),
+    OUTFITS[cloth]().then(outfit => outfit.loadOutfit({ src, size: small ? '-small' : '', anisotropy, ball })),
   ]);
-  const matcap = metalBall();
-  const up = new THREE.Vector2(1, -1);
-  const drop = RIGID_Y - head.lo[1];
+  const rail = head.rail ?? RAIL_Y, rigid = head.rigid ?? RIGID_Y;
 
   function hang(height) {
     const flex = { uLag: { value: new THREE.Vector2() }, uArm: { value: new THREE.Vector2() }, uTwist: { value: 0 } };
-    const materials = {
-      cloth: withCloth(new THREE.MeshLambertMaterial({ map: color, normalMap: normal, normalScale: up }), flex, drop, { rawDenim: true }),
-      lining: withCloth(new THREE.MeshLambertMaterial({ map: lining, color: new THREE.Color(0.86, 0.9, 0.87) }), flex, drop),
-      metal: withCloth(new THREE.MeshMatcapMaterial({ map: trim, normalMap: trimNormal, normalScale: up, matcap }), flex, drop, { metal: true }),
-      trim: withCloth(new THREE.MeshLambertMaterial({ map: trim, side: THREE.DoubleSide }), flex, drop),
-    };
+    const materials = dress({ flex, rigid, drop: rigid - head.lo[1] });
     const group = new THREE.Group(), swing = new THREE.Group(), turn = new THREE.Group(), body = new THREE.Group();
-    body.position.y = -RAIL_Y;
-    parts.forEach(({ name, geometry }) => body.add(new THREE.Mesh(geometry, materials[name])));
-    turn.add(body, ...buildHanger(head.shoulder, new THREE.MeshMatcapMaterial({ color: 0xc9ced6, matcap })));
+    body.position.y = -rail;
+    // A part drawn in two passes has two materials, in drawing order.
+    const meshes = parts.flatMap(({ name, geometry }) => [materials[name]].flat().map(material => new THREE.Mesh(geometry, material)));
+    body.add(...meshes);
+    turn.add(body);
+    if (head.shoulder) turn.add(...buildHanger(head.shoulder, new THREE.MeshMatcapMaterial({ color: 0xc9ced6, matcap: ball })));
     swing.add(turn);
     group.add(swing);
     const scale = height / (head.hi[1] - head.lo[1]);
     group.scale.setScalar(scale);
+    const waiting = [...meshes];
+    waiting.forEach(mesh => { mesh.visible = false; });
     return {
       group,
+      meshes,
+      /** Shows one more part; true once the garment is whole. The first drawing of a part is slow, so each gets its own frame. */
+      reveal() {
+        const next = waiting.shift();
+        if (next) next.visible = true;
+        return waiting.length === 0;
+      },
       width: (head.hi[0] - head.lo[0]) * scale,
       height,
       depth: (head.hi[2] - head.lo[2]) * scale,
-      hook: (RAIL_Y - head.hi[1]) * scale, // swing point above the top of the cloth
+      hook: (rail - head.hi[1]) * scale, // swing point above the top of the cloth
       ...createMotion(swing, turn, flex, reduceMotion),
     };
   }
 
-  const lights = buildLights();
-  const sky = new THREE.HemisphereLight(0xf4f6ff, 0x8a8c94, 1.5);
-  scene.add(lights, sky);
-  try {
-    for (const texture of [color, normal, trim, trimNormal, lining, matcap]) {
-      await nextFrame();
-      renderer.initTexture(texture);
-    }
-    await renderer.compileAsync(hang(1).group, camera, scene); // every later garment reuses these programs
-  } catch (error) {
-    scene.remove(lights, sky);
-    throw error;
+  for (const texture of [...textures, ball]) {
+    await nextFrame();
+    renderer.initTexture(texture);
   }
-
+  // Every later garment of this cloth reuses these programs.
+  const compiled = [];
+  for (const mesh of hang(1).meshes) {
+    await nextFrame();
+    mesh.visible = true;
+    compiled.push(renderer.compileAsync(mesh, camera, scene));
+  }
+  await Promise.all(compiled);
   return { lights, hang };
 }

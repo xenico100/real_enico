@@ -17,7 +17,12 @@
           0.082
         ]
       },
-      "mountStyle": "existing"
+      "mountStyle": "existing",
+      "model3d": {
+        "src": "/corridor/assets/models/corduroy-fishtail-v1",
+        "height": 4.8,
+        "cloth": "corduroy"
+      }
     },
     "abda74c9-ad97-4c42-98c9-b32c3eb9235a": {
       "cutoutImg": "/corridor/assets/cutouts/garment_deep_black.webp",
@@ -115,7 +120,8 @@
       "mountStyle": "clip",
       "model3d": {
         "src": "/corridor/assets/models/blueprint-jacket-v2",
-        "height": 3.2
+        "height": 3.2,
+        "cloth": "denim"
       }
     },
     "b9d11133-2e16-44c4-a448-bdfc8943ce27": {

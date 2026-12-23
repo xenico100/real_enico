@@ -1,4 +1,4 @@
-import { createDetailSheet } from './detail-sheet.js?v=20261223-r17';
+import { createDetailSheet } from './detail-sheet.js?v=20261223-r18';
 const THREE = await import('./vendor/three.module.js').catch(error => { window.enicoBoot.fail(); throw error; });
 
 const CHANNEL = 'enico-corridor-v1';
@@ -479,18 +479,18 @@ const PHOTO_FADE_SECONDS = 0.35;
 const MODEL_TURN_PER_PIXEL = 0.0075, MODEL_TURN_BY_SHEET = 1.1;
 const modelPanels = panels.filter(panel => !panel.isCollection && PIECES[panel.i].model3d);
 const modelsRequested = new Set();
-const modelLights = []; // one rig per loaded model, turned with whichever of its garments the visitor is nearest to
+const modelLight = { rig: null, aimed: false }; // shared by every 3D garment, turned with the one the visitor is nearest to
 
 /** Loads a piece's model once and hangs it everywhere the piece appears, its smaller echo included. */
 async function loadModel(pieceIdx) {
-  const { src, height } = PIECES[pieceIdx].model3d;
+  const { src, height, cloth } = PIECES[pieceIdx].model3d;
   const hung = modelPanels.filter(panel => panel.i === pieceIdx);
   const mainWidth = hung.find(panel => !panel.echo).w;
   try {
-    const { canShowGarment3D, loadGarment } = await import('./garment3d.js?v=20261223-r17');
+    const { canShowGarment3D, loadGarment } = await import('./garment3d.js?v=20261223-r18');
     if (!canShowGarment3D()) return;
-    const garment = await loadGarment({ src, scene, camera, renderer, small: isMobile(), reduceMotion });
-    modelLights.push({ rig: garment.lights, panels: hung, aimed: false });
+    const garment = await loadGarment({ src, cloth, scene, camera, renderer, small: isMobile(), reduceMotion });
+    modelLight.rig = garment.lights;
     for (const panel of hung) hangModel(panel, garment.hang(height * panel.w / mainWidth));
   } catch (error) {
     console.warn('3D garment unavailable, keeping its photo:', error);
@@ -529,13 +529,11 @@ function hangModel(panel, model) {
 }
 
 function aimModelLights(dt, u) {
-  for (const light of modelLights) {
-    const ahead = light.panels.filter(panel => panel.model && (panel.u - u) * LEN > -MODEL_KEEP_BEHIND).sort((a, b) => a.u - b.u);
-    const nearest = focusedPanel?.model && light.panels.includes(focusedPanel) ? focusedPanel : ahead[0];
-    if (!nearest) continue;
-    light.rig.quaternion.slerp(nearest.model.group.quaternion, light.aimed && !reduceMotion ? 1 - Math.exp(-dt * 4) : 1);
-    light.aimed = true;
-  }
+  const ahead = modelPanels.filter(panel => panel.model && (panel.u - u) * LEN > -MODEL_KEEP_BEHIND).sort((a, b) => a.u - b.u);
+  const nearest = focusedPanel?.model ? focusedPanel : ahead[0];
+  if (!nearest) return;
+  modelLight.rig.quaternion.slerp(nearest.model.group.quaternion, modelLight.aimed && !reduceMotion ? 1 - Math.exp(-dt * 4) : 1);
+  modelLight.aimed = true;
 }
 
 function updateModels(dt, u) {
@@ -548,7 +546,7 @@ function updateModels(dt, u) {
       void loadModel(panel.i);
     }
     if (!panel.model) continue;
-    if (panel.photo) {
+    if (panel.photo && near && panel.model.reveal()) {
       panel.photo.material.opacity -= dt / PHOTO_FADE_SECONDS;
       if (panel.photo.material.opacity <= 0) {
         scene.remove(panel.photo);

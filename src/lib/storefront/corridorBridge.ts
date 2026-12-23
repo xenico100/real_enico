@@ -5,7 +5,8 @@ import assets from './corridorAssets.json';
 export const CORRIDOR_CHANNEL = 'enico-corridor-v1';
 
 type Attachment = { aspect: number; center: number[]; left: number[]; right: number[] };
-type GarmentModel = { src: string; height: number };
+/** `cloth` picks the material set in public/corridor/garment3d.js. */
+type GarmentModel = { src: string; height: number; cloth: string };
 type ProductAsset = { cutoutImg: string; attachment: Attachment; mountStyle: string; model3d?: GarmentModel };
 const productAssets: Record<string, ProductAsset> = assets.products;
 const productOrder = new Map(Object.keys(productAssets).map((id, index) => [id, index]));

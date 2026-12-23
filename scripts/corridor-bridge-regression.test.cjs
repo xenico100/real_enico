@@ -80,26 +80,32 @@ test('new actual products use their own image; hidden payment fixtures never ent
 });
 
 test('a garment with a 3D model points at files that exist, and every other garment stays a photo', () => {
-  const assets = JSON.parse(fs.readFileSync(path.join(root, 'src/lib/storefront/corridorAssets.json'), 'utf8'));
-  const jacketId = '982b4666-41dd-4002-937f-f49e692721ee';
-  const jacket = makeProduct({ id: jacketId, name: 'BLUEPRINT DENIM JACKET', category: '아우터' });
-  const pieces = buildCorridorCatalog([jacket, makeProduct()], []).pieces;
-  assert.deepEqual(pieces.find(piece => piece.id === jacketId).model3d, { src: '/corridor/assets/models/blueprint-jacket-v2', height: 3.2 });
+  const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+  const models = {
+    '982b4666-41dd-4002-937f-f49e692721ee': { src: '/corridor/assets/models/blueprint-jacket-v2', height: 3.2, cloth: 'denim' },
+    '9bb618c6-f95d-4058-b0bc-101f6e701603': { src: '/corridor/assets/models/corduroy-fishtail-v1', height: 4.8, cloth: 'corduroy' },
+  };
+  const pieces = buildCorridorCatalog([...Object.keys(models).map(id => makeProduct({ id, category: '아우터' })), makeProduct()], []).pieces;
   assert.equal(pieces.find(piece => piece.id === 'new-product').model3d, null);
-  assert.ok(pieces.find(piece => piece.id === jacketId).cutoutImg, 'the photo remains as the fallback');
-  assert.match(JSON.stringify(assets), /blueprint-jacket-v2/);
-  const loader = fs.readFileSync(path.join(root, 'public/corridor/garment3d.js'), 'utf8');
-  const files = [...loader.matchAll(/`\$\{src\}\/([a-z-]+)(\$\{size\})?\.(webp|bin)`/g)];
-  assert.equal(files.length, 6);
-  for (const [, name, sized, extension] of files) for (const size of sized ? ['', '-small'] : ['']) {
-    assert.ok(fs.existsSync(path.join(root, 'public/corridor/assets/models/blueprint-jacket-v2', `${name}${size}.${extension}`)), `${name}${size}.${extension}`);
+  for (const [id, model] of Object.entries(models)) {
+    const piece = pieces.find(entry => entry.id === id);
+    assert.deepEqual(piece.model3d, model);
+    assert.ok(piece.cutoutImg, 'the photo remains as the fallback');
+    const loader = read('public/corridor/garment3d.js') + read(`public/corridor/garment-${model.cloth}.js`);
+    assert.match(loader, new RegExp(`${model.cloth}: \\(\\) => import`));
+    const files = [...loader.matchAll(/`\$\{src\}\/([a-z-]+)(\$\{size\})?\.(webp|bin)`/g)];
+    assert.ok(files.length >= 6);
+    for (const [, name, sized, extension] of files) for (const size of sized ? ['', '-small'] : ['']) {
+      assert.ok(fs.existsSync(path.join(root, 'public', model.src, `${name}${size}.${extension}`)), `${name}${size}.${extension}`);
+    }
   }
 });
 
 test('the corridor page, its modules and the iframe share one cache version', () => {
   const read = file => fs.readFileSync(path.join(root, file), 'utf8');
   const version = read('src/app/components/subculture/CorridorShowroom.tsx').match(/corridor\/index\.html\?v=([\w-]+)/)[1];
-  const tags = [...(read('public/corridor/index.html') + read('public/corridor/scene.js')).matchAll(/\.(?:js|css)\?v=([\w-]+)/g)].map(match => match[1]);
+  const modules = fs.readdirSync(path.join(root, 'public/corridor')).filter(file => file.endsWith('.js')).map(file => read(`public/corridor/${file}`)).join('\n');
+  const tags = [...(read('public/corridor/index.html') + modules).matchAll(/\.(?:js|css)\?v=([\w-]+)/g)].map(match => match[1]);
   assert.ok(tags.length >= 4);
   assert.deepEqual([...new Set(tags)], [version]);
 });
