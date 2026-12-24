@@ -1,5 +1,6 @@
-import { createDetailSheet } from './detail-sheet.js?v=20261223-r18';
+import { createDetailSheet } from './detail-sheet.js?v=20261223-r19';
 const THREE = await import('./vendor/three.module.js').catch(error => { window.enicoBoot.fail(); throw error; });
+const { createPhotos } = await import('./photos.js?v=20261223-r19').catch(error => { window.enicoBoot.fail(); throw error; });
 
 const CHANNEL = 'enico-corridor-v1';
 const SMARTSTORE_HOME_URL = 'https://smartstore.naver.com/xenicolack';
@@ -142,12 +143,10 @@ const lineMat = new THREE.LineBasicMaterial({ color: LINE_COLOR, transparent: tr
   scene.add(new THREE.LineSegments(geo, lineMat));
 }
 
-const texLoader = new THREE.TextureLoader();
-function fitPanelTextureAspect(pieceIdx, tex) {
+function fitPanelTextureAspect(pieceIdx, width, height) {
   const piece = PIECES[pieceIdx];
-  const img = tex?.image;
-  if (!piece || piece.hasCutout || !img || !img.naturalWidth || !img.naturalHeight) return;
-  const realAspect = THREE.MathUtils.clamp(img.naturalWidth / img.naturalHeight, 0.55, 1.65);
+  if (!piece || piece.hasCutout) return;
+  const realAspect = THREE.MathUtils.clamp(width / height, 0.55, 1.65);
   for (const panel of panels) {
     if (panel.isCollection || panel.i !== pieceIdx) continue;
     const oldH = panel.h;
@@ -163,18 +162,12 @@ function fitPanelTextureAspect(pieceIdx, tex) {
     }
   }
 }
-function loadTex(url, pieceIdx = -1) {
-  const t = texLoader.load(
-    url,
-    loaded => { if (pieceIdx >= 0) fitPanelTextureAspect(pieceIdx, loaded); },
-    undefined,
-    () => {
-      if (url === PIECES[0]?.cutoutImg || (!PIECES.length && url === COLLECTIONS[0]?.frameImg)) window.enicoBoot.fail();
-    }
-  );
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
+/** How far ahead of the visitor a photo hangs. Photos already passed come last. */
+function photoDistance(index) {
+  if (!panels.length) return index; // nothing is hung yet: the corridor starts with the first pieces
+  if (focusedPanel?.i === index) return 0;
+  const ahead = panels.filter(panel => panel.i === index).map(panel => (panel.u - viewU) * LEN).filter(distance => distance > -PHOTO_KEEP_BEHIND);
+  return ahead.length ? Math.max(0, Math.min(...ahead)) : Number.MAX_VALUE;
 }
 
 function createGarmentGeometry(w, h, seed = 1) {
@@ -186,14 +179,21 @@ function createGarmentGeometry(w, h, seed = 1) {
     const drape = Math.max(0, (0.35 - ny) * 0.3);
     pos.setZ(k, Math.sin(nx * Math.PI * 3 + seed) * 0.045 * drape);
   }
-  geo.computeVertexNormals();
   return geo;
 }
 
 const panels = [];
+const PHOTO_KEEP_BEHIND = 6, PHOTO_MARGIN = 35;
+let viewU = 0; // where the visitor stands on the path
 const GARMENT_ATTACHMENTS = PIECES.map(p => p.attachment);
-const pieceTextures = PIECES.map((p, idx) => loadTex(p.cutoutImg, idx));
-const colTextures = COLLECTIONS.map(c => loadTex(c.frameImg));
+const photos = createPhotos({
+  urls: [...PIECES.map(piece => piece.cutoutImg), ...COLLECTIONS.map(collection => collection.frameImg)],
+  renderer,
+  distanceTo: photoDistance,
+  reach: scene.fog.far + PHOTO_MARGIN,
+  onSize: fitPanelTextureAspect,
+  onMissing: index => { if (index === 0) window.enicoBoot.fail(); },
+});
 
 const END_ALCOVE_U = 1 - (14 / LEN);
 const SOLD_OUT_END_U = END_ALCOVE_U - (14 / LEN);
@@ -356,7 +356,7 @@ function hangGarment(i, u, w, h, along, yaw, topY, echo = false, isSoldOut = fal
     .addScaledVector(f.r, along)
     .addScaledVector(f.up, topY - h * 0.5);
   const mat = new THREE.MeshBasicMaterial({
-    map: pieceTextures[i], transparent: true, alphaTest: 0.03,
+    map: photos.textures[i], transparent: true, alphaTest: 0.03,
     opacity: 0, fog: true, side: THREE.DoubleSide, forceSinglePass: true,
     color: isSoldOut ? 0xe5e7eb : 0xffffff,
   });
@@ -442,7 +442,7 @@ if (inStockCount > 1) {
       .addScaledVector(f.t, zOff);
 
     const mat = new THREE.MeshBasicMaterial({
-      map: colTextures[cIdx],
+      map: photos.textures[globalIdx],
       transparent: true,
       opacity: 0,
       fog: true,
@@ -487,7 +487,7 @@ async function loadModel(pieceIdx) {
   const hung = modelPanels.filter(panel => panel.i === pieceIdx);
   const mainWidth = hung.find(panel => !panel.echo).w;
   try {
-    const { canShowGarment3D, loadGarment } = await import('./garment3d.js?v=20261223-r18');
+    const { canShowGarment3D, loadGarment } = await import('./garment3d.js?v=20261223-r19');
     if (!canShowGarment3D()) return;
     const garment = await loadGarment({ src, cloth, scene, camera, renderer, small: isMobile(), reduceMotion });
     modelLight.rig = garment.lights;
@@ -1252,7 +1252,8 @@ function frame(now) {
     const introOpacity = THREE.MathUtils.smoothstep(intro, 0.16, 0.82);
     const activeSoldOut = p.isSoldOut && (p === focusedPanel || p === hovered);
     const baseOpacity = p === focusedPanel ? 1 : (p.echo ? 0.85 : p.isSoldOut ? (activeSoldOut ? 1 : 0.84) : 1);
-    p.mesh.material.opacity = baseOpacity * introOpacity;
+    if (p.model || photos.isShown(p.i)) p.shown = reduceMotion ? 1 : Math.min(1, (p.shown ?? 0) + dt / PHOTO_FADE_SECONDS);
+    p.mesh.material.opacity = baseOpacity * introOpacity * (p.shown ?? 0);
     if (p.isSoldOut) p.mesh.material.color.setHex(activeSoldOut ? 0xffffff : 0xe5e7eb);
     if (p.suspension) p.suspension.material.opacity = p.mesh.material.opacity;
     if (p.badgeMat) p.badgeMat.opacity = p.mesh.material.opacity;
@@ -1261,6 +1262,7 @@ function frame(now) {
   if (!pageLock) prog += (progTarget - prog) * (reduceMotion ? 1 : 1 - Math.exp(-dt * (isMobile() ? 14 : 10)));
   mouse.lerp(mouseTarget, reduceMotion ? 1 : 1 - Math.exp(-dt * 7));
   const u = U0 + (U1 - U0) * prog - (1 - ease(intro)) * (4.2 / LEN);
+  viewU = u;
   const f = frameAt(u), fa = frameAt(Math.min(1, u + LOOK_AHEAD));
   const par = (reduceMotion || isMobile()) ? 0 : 1;
 
@@ -1326,8 +1328,9 @@ function frame(now) {
     if (panel.suspension) panel.suspension.rig.visible = visible;
   }
   updateModels(dt, u);
+  photos.update(dt);
   renderer.render(scene, camera);
-  if (window.enicoBoot.state !== 'ready' && (pieceTextures[0]?.image?.complete || (!PIECES.length && colTextures[0]?.image?.complete))) window.enicoBoot.ready();
+  if (window.enicoBoot.state !== 'ready' && photos.isShown(0)) window.enicoBoot.ready();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

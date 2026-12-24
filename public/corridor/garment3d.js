@@ -1,14 +1,14 @@
 // A garment modelled from its product photos, hung in the corridor in place of the flat cutout.
 // Loaded on demand by scene.js; any failure here leaves the photo cutout in place.
 import * as THREE from './vendor/three.module.js';
-import { loadGeometry, metalBall, nextFrame } from './garment-assets.js?v=20261223-r18';
+import { loadGeometry, metalBall, nextFrame } from './garment-assets.js?v=20261223-r19';
 
 const RAIL_Y = 1.632;   // metres in the source model: the point the hanger swings from
 const RIGID_Y = 1.5;    // cloth above this line follows the hanger rigidly
 // Each cloth brings its own textures and shading, downloaded only with a garment made of it.
 const OUTFITS = {
-  denim: () => import('./garment-denim.js?v=20261223-r18'),
-  corduroy: () => import('./garment-corduroy.js?v=20261223-r18'),
+  denim: () => import('./garment-denim.js?v=20261223-r19'),
+  corduroy: () => import('./garment-corduroy.js?v=20261223-r19'),
 };
 const IDLE_BEFORE_FRONT = 3.5;
 const PHYSICS_STEP = 1 / 90;
