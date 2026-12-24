@@ -1,6 +1,6 @@
 // A dark corduroy parka: ribbed cotton, quilted lining, embossed leather, webbing, zips, metal snaps and a fur trim.
 import * as THREE from './vendor/three.module.js';
-import { loadTexture, loadTextures, swaying } from './garment-assets.js?v=20261223-r19';
+import { loadTexture, loadTextures, swaying } from './garment-assets.js?v=20261224-r20';
 
 // Where each material sits on the trim sheet, in px. Each is cut out as its own texture so that it can repeat.
 const SHEET = {

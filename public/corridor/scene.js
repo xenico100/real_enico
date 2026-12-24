@@ -1,6 +1,6 @@
-import { createDetailSheet } from './detail-sheet.js?v=20261223-r19';
+import { createDetailSheet } from './detail-sheet.js?v=20261224-r20';
 const THREE = await import('./vendor/three.module.js').catch(error => { window.enicoBoot.fail(); throw error; });
-const { createPhotos } = await import('./photos.js?v=20261223-r19').catch(error => { window.enicoBoot.fail(); throw error; });
+const { createPhotos } = await import('./photos.js?v=20261224-r20').catch(error => { window.enicoBoot.fail(); throw error; });
 
 const CHANNEL = 'enico-corridor-v1';
 const SMARTSTORE_HOME_URL = 'https://smartstore.naver.com/xenicolack';
@@ -487,7 +487,7 @@ async function loadModel(pieceIdx) {
   const hung = modelPanels.filter(panel => panel.i === pieceIdx);
   const mainWidth = hung.find(panel => !panel.echo).w;
   try {
-    const { canShowGarment3D, loadGarment } = await import('./garment3d.js?v=20261223-r19');
+    const { canShowGarment3D, loadGarment } = await import('./garment3d.js?v=20261224-r20');
     if (!canShowGarment3D()) return;
     const garment = await loadGarment({ src, cloth, scene, camera, renderer, small: isMobile(), reduceMotion });
     modelLight.rig = garment.lights;
@@ -1238,6 +1238,21 @@ resize();
 
 const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 
+// Seasonal snow arrives a little after the corridor is ready, so it never adds to the first frames.
+const SNOW_DELAY_MS = 3000;
+let snow = null;
+function startSnowLater() {
+  if (reduceMotion) return;
+  setTimeout(async () => {
+    try {
+      const { createSnow, snowIsInSeason } = await import('./snow.js?v=20261224-r20');
+      if (snowIsInSeason()) snow = await createSnow({ scene, camera, renderer, small: isMobile() });
+    } catch (error) {
+      console.warn('Snow unavailable, the corridor stays as it is:', error);
+    }
+  }, SNOW_DELAY_MS);
+}
+
 function frame(now) {
   // Nothing of the scene shows behind a sheet that covers the screen.
   const covered = opened !== null && sheet.cover >= 1;
@@ -1329,8 +1344,12 @@ function frame(now) {
   }
   updateModels(dt, u);
   photos.update(dt);
+  snow?.update(dt);
   renderer.render(scene, camera);
-  if (window.enicoBoot.state !== 'ready' && photos.isShown(0)) window.enicoBoot.ready();
+  if (window.enicoBoot.state !== 'ready' && photos.isShown(0)) {
+    window.enicoBoot.ready();
+    startSnowLater();
+  }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
