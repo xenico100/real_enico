@@ -1,6 +1,6 @@
 // Raw denim with metal buttons, a twill lining and small sewn trims.
 import * as THREE from './vendor/three.module.js';
-import { loadTexture, swaying } from './garment-assets.js?v=20261224-r20';
+import { loadTexture, swaying } from './garment-assets.js?v=20261224-r21';
 
 // The corridor renders photos without tone mapping, so the garment applies its own.
 const TONE = `

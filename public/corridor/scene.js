@@ -1,6 +1,6 @@
-import { createDetailSheet } from './detail-sheet.js?v=20261224-r20';
+import { createDetailSheet } from './detail-sheet.js?v=20261224-r21';
 const THREE = await import('./vendor/three.module.js').catch(error => { window.enicoBoot.fail(); throw error; });
-const { createPhotos } = await import('./photos.js?v=20261224-r20').catch(error => { window.enicoBoot.fail(); throw error; });
+const { createPhotos } = await import('./photos.js?v=20261224-r21').catch(error => { window.enicoBoot.fail(); throw error; });
 
 const CHANNEL = 'enico-corridor-v1';
 const SMARTSTORE_HOME_URL = 'https://smartstore.naver.com/xenicolack';
@@ -487,7 +487,7 @@ async function loadModel(pieceIdx) {
   const hung = modelPanels.filter(panel => panel.i === pieceIdx);
   const mainWidth = hung.find(panel => !panel.echo).w;
   try {
-    const { canShowGarment3D, loadGarment } = await import('./garment3d.js?v=20261224-r20');
+    const { canShowGarment3D, loadGarment } = await import('./garment3d.js?v=20261224-r21');
     if (!canShowGarment3D()) return;
     const garment = await loadGarment({ src, cloth, scene, camera, renderer, small: isMobile(), reduceMotion });
     modelLight.rig = garment.lights;
@@ -1245,7 +1245,7 @@ function startSnowLater() {
   if (reduceMotion) return;
   setTimeout(async () => {
     try {
-      const { createSnow, snowIsInSeason } = await import('./snow.js?v=20261224-r20');
+      const { createSnow, snowIsInSeason } = await import('./snow.js?v=20261224-r21');
       if (snowIsInSeason()) snow = await createSnow({ scene, camera, renderer, small: isMobile() });
     } catch (error) {
       console.warn('Snow unavailable, the corridor stays as it is:', error);
